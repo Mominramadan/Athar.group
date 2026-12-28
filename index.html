@@ -266,133 +266,7 @@
         </div>
     </footer>
 
-    <!-- ======================== نافذة كلمة المرور للوحة التحكم السرية ======================== -->
-    <div id="password-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 sm:p-8 text-center">
-            <h3 class="text-2xl font-black text-athar-navy mb-2">لوحة التحكم</h3>
-            <p class="text-slate-500 text-sm mb-6">(أدخل كلمة المرور للمتابعة)</p>
-            <form id="password-form" class="space-y-4">
-                <input type="password" id="admin-password-input" required placeholder="كلمة المرور"
-                       class="w-full border border-slate-300 rounded-2xl px-4 py-3 text-center font-bold focus:outline-none focus:ring-2 focus:ring-athar-teal">
-                <p id="password-error" class="text-red-600 text-sm font-bold hidden">كلمة المرور غير صحيحة!</p>
-                <div class="flex gap-3">
-                    <button type="submit" class="flex-1 bg-athar-teal hover:bg-athar-tealLight text-white font-bold py-3 rounded-2xl transition cursor-pointer">دخول</button>
-                    <button type="button" onclick="closePasswordModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 rounded-2xl transition cursor-pointer">إلغاء</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ======================== لوحة التحكم الكاملة ======================== -->
-    <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
-            <div class="bg-athar-navy text-white px-6 py-4 flex items-center justify-between">
-                <h3 class="text-xl font-black">لوحة إدارة موقع أثر | ATHAR</h3>
-                <button type="button" onclick="closeAdminModal()" class="bg-white/10 hover:bg-white/20 px-4 py-1.5 rounded-full text-sm font-bold transition cursor-pointer">إغلاق ✕</button>
-            </div>
-
-            <div class="p-6 overflow-y-auto custom-scrollbar space-y-8 text-right">
-                <!-- 1. النصوص ومعلومات التواصل -->
-                <div class="bg-athar-bgLight p-5 rounded-2xl border border-slate-200 space-y-4">
-                    <h4 class="text-lg font-extrabold text-athar-navy border-b border-slate-200 pb-2">1. تعديل النصوص ومعلومات التواصل</h4>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1">العنوان الرئيسي</label>
-                            <input type="text" id="edit-hero-title" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-athar-teal">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1">العنوان الفرعي</label>
-                            <input type="text" id="edit-hero-subtitle" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-athar-teal">
-                        </div>
-                        <div class="md:col-span-2">
-                            <label class="block text-sm font-bold text-slate-700 mb-1">نص "من نحن"</label>
-                            <textarea id="edit-about-text" rows="3" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-athar-teal"></textarea>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1">العنوان الجغرافي</label>
-                            <input type="text" id="edit-address" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-athar-teal">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1">رقم الهاتف / واتساب</label>
-                            <input type="text" id="edit-phone" dir="ltr" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-athar-teal text-right">
-                        </div>
-                        <div class="md:col-span-2">
-                            <label class="block text-sm font-bold text-slate-700 mb-1">رابط الخريطة (Google Maps URL)</label>
-                            <input type="url" id="edit-map-url" dir="ltr" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-athar-teal text-left">
-                        </div>
-                    </div>
-                    <button type="button" onclick="saveTextChanges()" class="bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-2.5 rounded-xl transition cursor-pointer">
-                        حفظ التعديلات
-                    </button>
-                </div>
-
-                <!-- 2. تعديل الخدمات -->
-                <div class="bg-athar-bgLight p-5 rounded-2xl border border-slate-200 space-y-4">
-                    <h4 class="text-lg font-extrabold text-athar-navy border-b border-slate-200 pb-2">2. تعديل الخدمات</h4>
-                    <div id="admin-services-editor" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-                    <button type="button" onclick="saveServicesChanges()" class="bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-2.5 rounded-xl transition cursor-pointer">
-                        حفظ الخدمات
-                    </button>
-                </div>
-
-                <!-- 3. الشعار -->
-                <div class="bg-athar-bgLight p-5 rounded-2xl border border-slate-200 space-y-4">
-                    <h4 class="text-lg font-extrabold text-athar-navy border-b border-slate-200 pb-2">3. شعار الموقع (Logo)</h4>
-                    <div class="flex flex-wrap items-center gap-4">
-                        <input type="file" id="admin-logo-upload" accept="image/*" class="text-sm text-slate-600 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-bold file:bg-athar-teal file:text-white hover:file:bg-athar-tealLight cursor-pointer">
-                        <button type="button" onclick="resetCustomLogo()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-bold px-4 py-2 rounded-xl transition cursor-pointer">
-                            استعادة photo.jpg
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 4. معرض الأعمال -->
-                <div class="bg-athar-bgLight p-5 rounded-2xl border border-slate-200 space-y-4">
-                    <h4 class="text-lg font-extrabold text-athar-navy border-b border-slate-200 pb-2">4. صور معرض الأعمال</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-                        <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1">عنوان العمل (اختياري)</label>
-                            <input type="text" id="new-portfolio-title" placeholder="مثال: لوحة واجهة" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-athar-teal">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1">صورة العمل</label>
-                            <input type="file" id="new-portfolio-file" accept="image/*" class="w-full text-sm text-slate-600">
-                        </div>
-                        <button type="button" onclick="addPortfolioItem()" class="bg-athar-navy hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-xl transition cursor-pointer">
-                            + إضافة صورة
-                        </button>
-                    </div>
-                    <div id="admin-portfolio-list" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2"></div>
-                </div>
-
-                <!-- 5. شعارات العملاء -->
-                <div class="bg-athar-bgLight p-5 rounded-2xl border border-slate-200 space-y-4">
-                    <h4 class="text-lg font-extrabold text-athar-navy border-b border-slate-200 pb-2">5. شعارات العملاء</h4>
-                    <div class="flex flex-wrap items-center gap-3">
-                        <input type="file" id="new-client-file" accept="image/*" class="text-sm text-slate-600">
-                        <button type="button" onclick="addClientLogo()" class="bg-athar-navy hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-xl transition cursor-pointer">
-                            + إضافة شعار عميل
-                        </button>
-                    </div>
-                    <div id="admin-clients-list" class="grid grid-cols-3 sm:grid-cols-5 gap-3 pt-2"></div>
-                </div>
-
-                <!-- 6. النسخ الاحتياطي -->
-                <div class="bg-athar-bgLight p-5 rounded-2xl border border-slate-200 space-y-4">
-                    <h4 class="text-lg font-extrabold text-athar-navy border-b border-slate-200 pb-2">6. النسخ الاحتياطي (JSON)</h4>
-                    <div class="flex flex-wrap items-center gap-3">
-                        <button type="button" onclick="exportBackupJSON()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl transition cursor-pointer">
-                            تصدير نسخة احتياطية
-                        </button>
-                        <label class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-5 py-2.5 rounded-xl transition cursor-pointer">
-                            استيراد نسخة احتياطية
-                            <input type="file" id="import-json-file" accept=".json" class="hidden" onchange="importBackupJSON(event)">
-                        </label>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    
 
     <!-- إشعار بسيط -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-athar-navy text-white px-6 py-3 rounded-full shadow-2xl border border-cyan-400/40 font-bold text-sm"></div>
@@ -401,8 +275,7 @@
     <script>
         const STORAGE_KEY = 'athar_website_data_simple';
         const LOGO_STORAGE_KEY = 'athar_logo';
-        const ADMIN_PASSWORD = '0963041';
-
+        
         const defaultData = {
             heroTitle: 'أثر، نطبع فكرتك لتبقى',
             heroSubtitle: 'طباعة وإعلان بجودة تترك أثراً.',
