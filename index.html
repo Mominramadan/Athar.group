@@ -1,0 +1,814 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أثر | ATHAR</title>
+
+    <!-- الخطوط العربية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        athar: {
+                            navy: '#0b2545',
+                            navyCard: '#162a47',
+                            teal: '#0d7a94',
+                            tealLight: '#1393b0',
+                            bgLight: '#f4f7fa',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #ffffff;
+            color: #0b2545;
+            overflow-x: hidden;
+        }
+        .blob-shape {
+            border-radius: 56% 44% 52% 48% / 48% 58% 42% 52%;
+            background: linear-gradient(135deg, #0d7a94 0%, #0b2545 100%);
+        }
+        .order-gradient {
+            background: linear-gradient(180deg, #0b2545 0%, #0d7a94 100%);
+        }
+        .card-tilt-back {
+            transform: rotate(-10deg) translate(-12px, 12px);
+        }
+        .card-tilt-front {
+            transform: rotate(5deg);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #0d7a94;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="bg-white text-athar-navy antialiased">
+
+    <!-- حقل مخفي لرفع الشعار مباشرة عند الضغط على زر "رفع الشعار" -->
+    <input type="file" id="quick-logo-input" accept="image/*" class="hidden">
+
+    <!-- ======================== 1. الهيدر ======================== -->
+    <header class="bg-athar-navy text-white pt-4 pb-2 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-5xl mx-auto">
+            <div class="flex items-center justify-between gap-4">
+                <!-- الشعار يمين -->
+                <a href="#top" class="flex items-center shrink-0">
+                    <div class="logo-wrapper flex items-center" data-variant="header">
+                        <img src="photo.jpg" alt="أثر | ATHAR" class="athar-logo-img h-14 w-auto object-contain rounded-lg" onerror="handleLogoError(this)">
+                    </div>
+                </a>
+
+                <!-- الروابط -->
+                <nav class="flex flex-wrap items-center justify-end gap-4 sm:gap-6 text-sm sm:text-base font-bold">
+                    <a href="#about" class="hover:text-cyan-300 transition">من نحن</a>
+                    <a href="#services" class="hover:text-cyan-300 transition">خدماتنا</a>
+                    <a href="#portfolio" class="hover:text-cyan-300 transition">أعمالنا</a>
+                    <a href="#order" class="hover:text-cyan-300 transition">اطلب الآن</a>
+                </nav>
+            </div>
+            <div class="mt-2 text-right">
+                <a href="#location" class="inline-block text-sm sm:text-base font-bold text-white/90 hover:text-cyan-300 transition">موقعنا</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================== 2. القسم الرئيسي (Hero) ======================== -->
+    <section id="top" class="relative bg-athar-navy text-white pt-8 pb-24 sm:pt-12 sm:pb-32 overflow-hidden">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center lg:text-right">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div class="lg:col-span-7 space-y-4">
+                    <h1 id="display-hero-title" class="text-3xl sm:text-5xl font-black leading-tight">
+                        أثر، نطبع فكرتك لتبقى
+                    </h1>
+                    <p id="display-hero-subtitle" class="text-lg sm:text-xl text-cyan-100/90 font-semibold">
+                        طباعة وإعلان بجودة تترك أثراً.
+                    </p>
+                    <div class="pt-4">
+                        <a id="hero-whatsapp-btn" href="https://wa.me/963998041690" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold text-base sm:text-lg px-8 py-3.5 rounded-full shadow-lg transition">
+                            اطلب عبر واتساب
+                        </a>
+                    </div>
+                </div>
+
+                <!-- بطاقة الشعار المائلة -->
+                <div class="lg:col-span-5 flex justify-center pt-6 lg:pt-0">
+                    <div class="relative w-60 h-60 sm:w-72 sm:h-72 flex items-center justify-center">
+                        <div class="absolute inset-0 bg-athar-teal rounded-3xl card-tilt-back shadow-2xl"></div>
+                        <div class="relative w-full h-full bg-athar-navyCard rounded-3xl card-tilt-front shadow-2xl border border-white/10 p-3 flex items-center justify-center overflow-hidden">
+                            <div class="logo-wrapper w-full h-full flex items-center justify-center" data-variant="hero">
+                                <img src="photo.jpg" alt="أثر | ATHAR" class="athar-logo-img w-full h-full object-contain rounded-2xl" onerror="handleLogoError(this)">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الموجة السفلية -->
+        <div class="absolute bottom-0 left-0 right-0 w-full leading-none pointer-events-none">
+            <svg class="w-full h-12 sm:h-20" viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,45 C320,120 720,0 1440,65 L1440,120 L0,120 Z" fill="#0d7a94"></path>
+                <path d="M0,65 C360,130 800,15 1440,80 L1440,120 L0,120 Z" fill="#ffffff"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- ======================== 3. قسم خدماتنا ======================== -->
+    <section id="services" class="py-14 sm:py-20 bg-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </div>
+    </section>
+
+    <!-- ======================== 4. قسم من نحن ======================== -->
+    <section id="about" class="py-14 sm:py-20 bg-athar-bgLight">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
+                <div class="md:col-span-7 text-right space-y-4">
+                    <h2 class="text-3xl sm:text-4xl font-black text-athar-navy">من نحن</h2>
+                    <p id="display-about-text" class="text-slate-700 text-lg leading-loose font-medium">
+                        في أثر نجمع الطباعة والدعاية والإعلان والديكورات الحديثة والحدادة الإفرنجية تحت سقف واحد، لنقدّم لك عملاً متكاملاً من الفكرة حتى التسليم. خبرة تتجاوز خمس سنوات في جميع هذه المجالات، وعناية بالتفاصيل وجودة تدوم، لأن عملنا يحمل اسمنا.
+                    </p>
+                </div>
+
+                <div class="md:col-span-5 flex justify-center">
+                    <div class="blob-shape w-52 h-52 sm:w-60 sm:h-60 flex flex-col items-center justify-center text-white shadow-xl p-6 text-center">
+                        <span class="text-6xl font-black tracking-tight" dir="ltr">5+</span>
+                        <span class="text-lg font-bold mt-1 text-cyan-100">سنوات من الخبرة</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== 5. معرض أعمالنا ======================== -->
+    <section id="portfolio" class="py-14 sm:py-20 bg-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-right">
+            <h2 class="text-3xl sm:text-4xl font-black text-athar-navy mb-4">معرض أعمالنا</h2>
+            <div id="portfolio-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            <p id="portfolio-empty" class="text-slate-600 text-lg font-semibold py-4">
+                ستظهر صور أعمالنا هنا قريباً.
+            </p>
+        </div>
+    </section>
+
+    <!-- ======================== 6. عملاؤنا ======================== -->
+    <section id="clients" class="py-14 sm:py-20 bg-athar-bgLight">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-right">
+            <h2 class="text-3xl sm:text-4xl font-black text-athar-navy mb-4">عملاؤنا</h2>
+            <div id="clients-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5"></div>
+            <p id="clients-empty" class="text-slate-600 text-lg font-semibold py-4">
+                ستظهر شعارات عملائنا هنا قريباً.
+            </p>
+        </div>
+    </section>
+
+    <!-- ======================== 7. ابدأ طلبك الآن ======================== -->
+    <section id="order" class="py-14 sm:py-20 bg-white">
+        <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="order-gradient rounded-3xl p-6 sm:p-10 shadow-2xl text-white">
+                <h2 class="text-3xl sm:text-4xl font-black text-center mb-6">ابدأ طلبك الآن</h2>
+
+                <form id="order-form" class="space-y-4">
+                    <input type="text" id="order-name" required placeholder="اسمك"
+                           class="w-full bg-white text-athar-navy placeholder-slate-400 font-semibold rounded-2xl px-5 py-3.5 focus:outline-none focus:ring-4 focus:ring-cyan-400/50 transition">
+
+                    <select id="order-service" required
+                            class="w-full bg-white text-athar-navy font-semibold rounded-2xl px-5 py-3.5 focus:outline-none focus:ring-4 focus:ring-cyan-400/50 transition cursor-pointer">
+                        <option value="طباعة">طباعة</option>
+                        <option value="الدعاية والإعلان">الدعاية والإعلان</option>
+                        <option value="الديكورات الحديثة">الديكورات الحديثة</option>
+                        <option value="الحدادة الإفرنجية">الحدادة الإفرنجية</option>
+                    </select>
+
+                    <input type="text" id="order-quantity" placeholder="الكمية أو المقاس"
+                           class="w-full bg-white text-athar-navy placeholder-slate-400 font-semibold rounded-2xl px-5 py-3.5 focus:outline-none focus:ring-4 focus:ring-cyan-400/50 transition">
+
+                    <textarea id="order-details" rows="4" placeholder="تفاصيل الطلب"
+                              class="w-full bg-white text-athar-navy placeholder-slate-400 font-semibold rounded-2xl px-5 py-3.5 focus:outline-none focus:ring-4 focus:ring-cyan-400/50 transition resize-none"></textarea>
+
+                    <button type="submit"
+                            class="w-full bg-athar-navy hover:bg-slate-900 text-white font-extrabold text-lg py-3.5 rounded-full shadow-lg transition cursor-pointer">
+                        إرسال الطلب عبر واتساب
+                    </button>
+
+                    <p class="text-center text-cyan-100 text-sm font-medium pt-1">
+                        ملف التصميم يمكنك إرفاقه داخل محادثة واتساب بعد الإرسال.
+                    </p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== 8. موقعنا ======================== -->
+    <section id="location" class="py-14 sm:py-20 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-right space-y-3">
+            <h2 class="text-3xl sm:text-4xl font-black text-athar-navy mb-4">موقعنا</h2>
+
+            <p id="address-text" class="text-slate-700 text-lg font-semibold leading-relaxed">
+                إدلب - معرة النعمان - طلعة عمر الكامل، جانب جامع الهبوبي
+            </p>
+
+            <p class="text-slate-600 text-base font-semibold">للتواصل والاستفسار (اتصال وواتساب):</p>
+            <p id="display-phone" class="text-2xl sm:text-3xl font-black text-athar-navy tracking-wide" dir="ltr">
+                +963998041690
+            </p>
+
+            <div class="pt-3 flex flex-wrap justify-start gap-3">
+                <a id="location-map-btn" href="https://maps.google.com/?q=Ma'arat+al-Nu'man+Syria" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition">
+                    افتح الخريطة
+                </a>
+                <a id="location-call-btn" href="tel:+963998041690"
+                   class="inline-flex items-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition">
+                    اتصل بنا
+                </a>
+                <a id="location-wa-btn" href="https://wa.me/963998041690" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition">
+                    واتساب
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== 9. الفوتر ======================== -->
+    <footer class="bg-athar-navy text-white py-8">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+            <span class="text-lg sm:text-xl font-black tracking-wide">أثر | ATHAR</span>
+            <div id="footer-logo-trigger" class="logo-wrapper flex items-center select-none cursor-pointer" data-variant="footer" title="أثر | ATHAR">
+                <img src="photo.jpg" alt="أثر | ATHAR" class="athar-logo-img h-14 w-auto object-contain rounded-lg" onerror="handleLogoError(this)">
+            </div>
+        </div>
+    </footer>
+
+    <!-- ======================== نافذة كلمة المرور للوحة التحكم السرية ======================== -->
+    <div id="password-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 sm:p-8 text-center">
+            <h3 class="text-2xl font-black text-athar-navy mb-2">لوحة التحكم</h3>
+            <p class="text-slate-500 text-sm mb-6">أدخل كلمة المرور للمتابعة (الافتراضية: 123456)</p>
+            <form id="password-form" class="space-y-4">
+                <input type="password" id="admin-password-input" required placeholder="كلمة المرور"
+                       class="w-full border border-slate-300 rounded-2xl px-4 py-3 text-center font-bold focus:outline-none focus:ring-2 focus:ring-athar-teal">
+                <p id="password-error" class="text-red-600 text-sm font-bold hidden">كلمة المرور غير صحيحة!</p>
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 bg-athar-teal hover:bg-athar-tealLight text-white font-bold py-3 rounded-2xl transition cursor-pointer">دخول</button>
+                    <button type="button" onclick="closePasswordModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 rounded-2xl transition cursor-pointer">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================== لوحة التحكم الكاملة ======================== -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="bg-athar-navy text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="text-xl font-black">لوحة إدارة موقع أثر | ATHAR</h3>
+                <button type="button" onclick="closeAdminModal()" class="bg-white/10 hover:bg-white/20 px-4 py-1.5 rounded-full text-sm font-bold transition cursor-pointer">إغلاق ✕</button>
+            </div>
+
+            <div class="p-6 overflow-y-auto custom-scrollbar space-y-8 text-right">
+                <!-- 1. النصوص ومعلومات التواصل -->
+                <div class="bg-athar-bgLight p-5 rounded-2xl border border-slate-200 space-y-4">
+                    <h4 class="text-lg font-extrabold text-athar-navy border-b border-slate-200 pb-2">1. تعديل النصوص ومعلومات التواصل</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">العنوان الرئيسي</label>
+                            <input type="text" id="edit-hero-title" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-athar-teal">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">العنوان الفرعي</label>
+                            <input type="text" id="edit-hero-subtitle" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-athar-teal">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-bold text-slate-700 mb-1">نص "من نحن"</label>
+                            <textarea id="edit-about-text" rows="3" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-athar-teal"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">العنوان الجغرافي</label>
+                            <input type="text" id="edit-address" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-athar-teal">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">رقم الهاتف / واتساب</label>
+                            <input type="text" id="edit-phone" dir="ltr" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-athar-teal text-right">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-bold text-slate-700 mb-1">رابط الخريطة (Google Maps URL)</label>
+                            <input type="url" id="edit-map-url" dir="ltr" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-athar-teal text-left">
+                        </div>
+                    </div>
+                    <button type="button" onclick="saveTextChanges()" class="bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-2.5 rounded-xl transition cursor-pointer">
+                        حفظ التعديلات
+                    </button>
+                </div>
+
+                <!-- 2. تعديل الخدمات -->
+                <div class="bg-athar-bgLight p-5 rounded-2xl border border-slate-200 space-y-4">
+                    <h4 class="text-lg font-extrabold text-athar-navy border-b border-slate-200 pb-2">2. تعديل الخدمات</h4>
+                    <div id="admin-services-editor" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    <button type="button" onclick="saveServicesChanges()" class="bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-2.5 rounded-xl transition cursor-pointer">
+                        حفظ الخدمات
+                    </button>
+                </div>
+
+                <!-- 3. الشعار -->
+                <div class="bg-athar-bgLight p-5 rounded-2xl border border-slate-200 space-y-4">
+                    <h4 class="text-lg font-extrabold text-athar-navy border-b border-slate-200 pb-2">3. شعار الموقع (Logo)</h4>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <input type="file" id="admin-logo-upload" accept="image/*" class="text-sm text-slate-600 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-bold file:bg-athar-teal file:text-white hover:file:bg-athar-tealLight cursor-pointer">
+                        <button type="button" onclick="resetCustomLogo()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-bold px-4 py-2 rounded-xl transition cursor-pointer">
+                            استعادة photo.jpg
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. معرض الأعمال -->
+                <div class="bg-athar-bgLight p-5 rounded-2xl border border-slate-200 space-y-4">
+                    <h4 class="text-lg font-extrabold text-athar-navy border-b border-slate-200 pb-2">4. صور معرض الأعمال</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">عنوان العمل (اختياري)</label>
+                            <input type="text" id="new-portfolio-title" placeholder="مثال: لوحة واجهة" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-athar-teal">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">صورة العمل</label>
+                            <input type="file" id="new-portfolio-file" accept="image/*" class="w-full text-sm text-slate-600">
+                        </div>
+                        <button type="button" onclick="addPortfolioItem()" class="bg-athar-navy hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-xl transition cursor-pointer">
+                            + إضافة صورة
+                        </button>
+                    </div>
+                    <div id="admin-portfolio-list" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2"></div>
+                </div>
+
+                <!-- 5. شعارات العملاء -->
+                <div class="bg-athar-bgLight p-5 rounded-2xl border border-slate-200 space-y-4">
+                    <h4 class="text-lg font-extrabold text-athar-navy border-b border-slate-200 pb-2">5. شعارات العملاء</h4>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <input type="file" id="new-client-file" accept="image/*" class="text-sm text-slate-600">
+                        <button type="button" onclick="addClientLogo()" class="bg-athar-navy hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-xl transition cursor-pointer">
+                            + إضافة شعار عميل
+                        </button>
+                    </div>
+                    <div id="admin-clients-list" class="grid grid-cols-3 sm:grid-cols-5 gap-3 pt-2"></div>
+                </div>
+
+                <!-- 6. النسخ الاحتياطي -->
+                <div class="bg-athar-bgLight p-5 rounded-2xl border border-slate-200 space-y-4">
+                    <h4 class="text-lg font-extrabold text-athar-navy border-b border-slate-200 pb-2">6. النسخ الاحتياطي (JSON)</h4>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" onclick="exportBackupJSON()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl transition cursor-pointer">
+                            تصدير نسخة احتياطية
+                        </button>
+                        <label class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-5 py-2.5 rounded-xl transition cursor-pointer">
+                            استيراد نسخة احتياطية
+                            <input type="file" id="import-json-file" accept=".json" class="hidden" onchange="importBackupJSON(event)">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار بسيط -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-athar-navy text-white px-6 py-3 rounded-full shadow-2xl border border-cyan-400/40 font-bold text-sm"></div>
+
+    <!-- ======================== JavaScript ======================== -->
+    <script>
+        const STORAGE_KEY = 'athar_website_data_simple';
+        const LOGO_STORAGE_KEY = 'athar_logo';
+        const ADMIN_PASSWORD = '123456';
+
+        const defaultData = {
+            heroTitle: 'أثر، نطبع فكرتك لتبقى',
+            heroSubtitle: 'طباعة وإعلان بجودة تترك أثراً.',
+            aboutText: 'في أثر نجمع الطباعة والدعاية والإعلان والديكورات الحديثة والحدادة الإفرنجية تحت سقف واحد، لنقدّم لك عملاً متكاملاً من الفكرة حتى التسليم. خبرة تتجاوز خمس سنوات في جميع هذه المجالات، وعناية بالتفاصيل وجودة تدوم، لأن عملنا يحمل اسمنا.',
+            address: 'إدلب - معرة النعمان - طلعة عمر الكامل، جانب جامع الهبوبي',
+            phone: '+963998041690',
+            mapUrl: "https://maps.google.com/?q=Ma'arat+al-Nu'man+Syria",
+            services: [
+                { title: 'الطباعة', desc: 'كروت شخصية، بروشورات، فلايرات، ستيكرات وكل المطبوعات.' },
+                { title: 'الدعاية والإعلان', desc: 'لوحات وبنرات وهوية إعلانية تبرز محلك ومنتجك.' },
+                { title: 'الديكورات الحديثة', desc: 'تصاميم وتنفيذ ديكورات عصرية للمحلات والمكاتب.' },
+                { title: 'الحدادة الإفرنجية', desc: 'أعمال حديد مشغولة بدقة وأناقة تناسب الواجهات والمنازل.' }
+            ],
+            portfolio: [],
+            clients: []
+        };
+
+        let appData = { ...defaultData };
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appData = {
+                        ...defaultData,
+                        ...parsed,
+                        services: Array.isArray(parsed.services) && parsed.services.length ? parsed.services : defaultData.services
+                    };
+                }
+            } catch (e) {
+                appData = { ...defaultData };
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                showToast('مساحة التخزين ممتلئة! قلل حجم أو عدد الصور.');
+            }
+        }
+
+        function getCleanPhone(phone) {
+            return (phone || '+963998041690').replace(/[^\d]/g, '');
+        }
+
+        function readFileAsDataURL(file, cb) {
+            const reader = new FileReader();
+            reader.onload = (e) => cb(e.target.result);
+            reader.readAsDataURL(file);
+        }
+
+        // ======================== معالجة الشعار الذكية ========================
+        function applyLogoSrc(src) {
+            document.querySelectorAll('.logo-wrapper').forEach(wrapper => {
+                const variant = wrapper.getAttribute('data-variant');
+                const cls = variant === 'hero'
+                    ? 'athar-logo-img w-full h-full object-contain rounded-2xl'
+                    : variant === 'footer'
+                        ? 'athar-logo-img h-14 w-auto object-contain rounded-lg'
+                        : 'athar-logo-img h-14 w-auto object-contain rounded-lg';
+                wrapper.innerHTML = `<img src="${src}" alt="أثر | ATHAR" class="${cls}" onerror="handleLogoError(this)">`;
+            });
+        }
+
+        window.handleLogoError = function (imgEl) {
+            // إذا فشل تحميل الشعار المحفوظ سابقاً أو photo.jpg
+            const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY);
+            if (savedLogo && imgEl.getAttribute('src') !== savedLogo) {
+                imgEl.src = savedLogo;
+                return;
+            }
+            // عرض زر بسيط لرفع الشعار
+            const wrapper = imgEl.closest('.logo-wrapper');
+            if (!wrapper) return;
+            const variant = wrapper.getAttribute('data-variant');
+            const sizeCls = variant === 'hero'
+                ? 'px-5 py-3 text-sm sm:text-base'
+                : 'px-3 py-1.5 text-xs';
+            wrapper.innerHTML = `
+                <button type="button" onclick="triggerQuickLogoUpload()"
+                        class="bg-athar-teal/90 hover:bg-athar-tealLight text-white font-bold rounded-xl border border-white/25 transition cursor-pointer ${sizeCls}">
+                    رفع الشعار
+                </button>
+            `;
+        };
+
+        window.triggerQuickLogoUpload = function () {
+            document.getElementById('quick-logo-input').click();
+        };
+
+        document.getElementById('quick-logo-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            readFileAsDataURL(file, (dataUrl) => {
+                try {
+                    localStorage.setItem(LOGO_STORAGE_KEY, dataUrl);
+                    applyLogoSrc(dataUrl);
+                    showToast('تم حفظ الشعار وتحديثه في الموقع!');
+                } catch (err) {
+                    showToast('حجم الصورة كبير جداً.');
+                }
+            });
+            e.target.value = '';
+        });
+
+        // ======================== عرض الموقع ========================
+        function renderWebsite() {
+            const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY);
+            applyLogoSrc(savedLogo || 'photo.jpg');
+
+            document.getElementById('display-hero-title').textContent = appData.heroTitle;
+            document.getElementById('display-hero-subtitle').textContent = appData.heroSubtitle;
+            document.getElementById('display-about-text').textContent = appData.aboutText;
+            document.getElementById('address-text').textContent = appData.address;
+            document.getElementById('display-phone').textContent = appData.phone;
+
+            const cleanPhone = getCleanPhone(appData.phone);
+            document.getElementById('hero-whatsapp-btn').href = `https://wa.me/${cleanPhone}`;
+            document.getElementById('location-wa-btn').href = `https://wa.me/${cleanPhone}`;
+            document.getElementById('location-call-btn').href = `tel:${appData.phone}`;
+            document.getElementById('location-map-btn').href = appData.mapUrl || "https://maps.google.com/?q=Ma'arat+al-Nu'man+Syria";
+
+            renderServices();
+            renderPortfolio();
+            renderClients();
+        }
+
+        function renderServices() {
+            const grid = document.getElementById('services-grid');
+            grid.innerHTML = appData.services.map(s => `
+                <div class="bg-white rounded-2xl shadow-lg shadow-slate-200/80 border border-slate-100 border-t-4 border-t-athar-teal p-6 text-right">
+                    <h3 class="text-xl font-extrabold text-athar-navy mb-2">${s.title}</h3>
+                    <p class="text-slate-600 leading-relaxed text-sm sm:text-base">${s.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderPortfolio() {
+            const grid = document.getElementById('portfolio-grid');
+            const empty = document.getElementById('portfolio-empty');
+            if (!appData.portfolio || appData.portfolio.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            grid.innerHTML = appData.portfolio.map(item => `
+                <div class="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-100">
+                    <div class="aspect-square overflow-hidden bg-slate-100">
+                        <img src="${item.image}" alt="${item.title || 'عمل أثر'}" class="w-full h-full object-cover">
+                    </div>
+                    ${item.title ? `<div class="p-3 text-right font-bold text-athar-navy text-sm">${item.title}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderClients() {
+            const grid = document.getElementById('clients-grid');
+            const empty = document.getElementById('clients-empty');
+            if (!appData.clients || appData.clients.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            grid.innerHTML = appData.clients.map(item => `
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-center aspect-square">
+                    <img src="${item.image}" alt="شعار عميل" class="max-w-full max-h-full object-contain">
+                </div>
+            `).join('');
+        }
+
+        // ======================== نموذج واتساب ========================
+        document.getElementById('order-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('order-name').value.trim();
+            const service = document.getElementById('order-service').value;
+            const quantity = document.getElementById('order-quantity').value.trim();
+            const details = document.getElementById('order-details').value.trim();
+            const cleanPhone = getCleanPhone(appData.phone);
+
+            let msg = `مرحباً مطبعة أثر | ATHAR،\nلدي طلب جديد:\n`;
+            msg += `• الاسم: ${name}\n`;
+            msg += `• الخدمة: ${service}\n`;
+            if (quantity) msg += `• الكمية أو المقاس: ${quantity}\n`;
+            if (details) msg += `• تفاصيل الطلب: ${details}\n`;
+
+            window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+            showToast('جاري فتح واتساب لإرسال طلبك...');
+        });
+
+        // ======================== لوحة التحكم السرية ========================
+        let footerClicks = 0;
+        let footerTimer = null;
+        document.getElementById('footer-logo-trigger').addEventListener('click', (e) => {
+            // إذا كان زر "رفع الشعار" ظاهراً داخل الفوتر نتركه يعمل ولا نعده كضغطة إدارية
+            if (e.target.tagName === 'BUTTON') return;
+            footerClicks++;
+            clearTimeout(footerTimer);
+            if (footerClicks >= 5) {
+                footerClicks = 0;
+                openPasswordModal();
+            } else {
+                footerTimer = setTimeout(() => { footerClicks = 0; }, 1800);
+            }
+        });
+
+        function checkHashAdmin() {
+            if (window.location.hash === '#admin') openPasswordModal();
+        }
+        window.addEventListener('hashchange', checkHashAdmin);
+
+        function openPasswordModal() {
+            document.getElementById('admin-password-input').value = '';
+            document.getElementById('password-error').classList.add('hidden');
+            document.getElementById('password-modal').classList.remove('hidden');
+        }
+        window.closePasswordModal = function () {
+            document.getElementById('password-modal').classList.add('hidden');
+        };
+
+        document.getElementById('password-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (document.getElementById('admin-password-input').value === ADMIN_PASSWORD) {
+                closePasswordModal();
+                openAdminModal();
+            } else {
+                document.getElementById('password-error').classList.remove('hidden');
+            }
+        });
+
+        function openAdminModal() {
+            document.getElementById('edit-hero-title').value = appData.heroTitle;
+            document.getElementById('edit-hero-subtitle').value = appData.heroSubtitle;
+            document.getElementById('edit-about-text').value = appData.aboutText;
+            document.getElementById('edit-address').value = appData.address;
+            document.getElementById('edit-phone').value = appData.phone;
+            document.getElementById('edit-map-url').value = appData.mapUrl || '';
+            renderAdminServicesEditor();
+            renderAdminLists();
+            document.getElementById('admin-modal').classList.remove('hidden');
+        }
+        window.closeAdminModal = function () {
+            document.getElementById('admin-modal').classList.add('hidden');
+        };
+
+        function renderAdminServicesEditor() {
+            document.getElementById('admin-services-editor').innerHTML = appData.services.map((s, idx) => `
+                <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
+                    <input type="text" data-service-title="${idx}" value="${s.title}" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 font-bold text-sm">
+                    <textarea data-service-desc="${idx}" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">${s.desc}</textarea>
+                </div>
+            `).join('');
+        }
+
+        window.saveServicesChanges = function () {
+            appData.services = appData.services.map((s, idx) => ({
+                title: document.querySelector(`[data-service-title="${idx}"]`).value.trim() || s.title,
+                desc: document.querySelector(`[data-service-desc="${idx}"]`).value.trim() || s.desc
+            }));
+            saveData();
+            renderServices();
+            showToast('تم حفظ الخدمات بنجاح!');
+        };
+
+        window.saveTextChanges = function () {
+            appData.heroTitle = document.getElementById('edit-hero-title').value.trim() || defaultData.heroTitle;
+            appData.heroSubtitle = document.getElementById('edit-hero-subtitle').value.trim() || defaultData.heroSubtitle;
+            appData.aboutText = document.getElementById('edit-about-text').value.trim() || defaultData.aboutText;
+            appData.address = document.getElementById('edit-address').value.trim() || defaultData.address;
+            appData.phone = document.getElementById('edit-phone').value.trim() || defaultData.phone;
+            appData.mapUrl = document.getElementById('edit-map-url').value.trim() || defaultData.mapUrl;
+            saveData();
+            renderWebsite();
+            showToast('تم حفظ التعديلات بنجاح!');
+        };
+
+        document.getElementById('admin-logo-upload').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            readFileAsDataURL(file, (dataUrl) => {
+                try {
+                    localStorage.setItem(LOGO_STORAGE_KEY, dataUrl);
+                    applyLogoSrc(dataUrl);
+                    showToast('تم تحديث الشعار بنجاح!');
+                } catch (err) {
+                    showToast('حجم الصورة كبير جداً.');
+                }
+            });
+            e.target.value = '';
+        });
+
+        window.resetCustomLogo = function () {
+            localStorage.removeItem(LOGO_STORAGE_KEY);
+            applyLogoSrc('photo.jpg');
+            showToast('تمت استعادة photo.jpg');
+        };
+
+        window.addPortfolioItem = function () {
+            const fileInput = document.getElementById('new-portfolio-file');
+            const titleInput = document.getElementById('new-portfolio-title');
+            const file = fileInput.files[0];
+            if (!file) { showToast('الرجاء اختيار صورة أولاً'); return; }
+            readFileAsDataURL(file, (dataUrl) => {
+                appData.portfolio.push({ id: Date.now(), title: titleInput.value.trim(), image: dataUrl });
+                saveData();
+                renderPortfolio();
+                renderAdminLists();
+                fileInput.value = '';
+                titleInput.value = '';
+                showToast('تمت إضافة الصورة للمعرض!');
+            });
+        };
+
+        window.deletePortfolioItem = function (id) {
+            appData.portfolio = appData.portfolio.filter(i => i.id !== id);
+            saveData();
+            renderPortfolio();
+            renderAdminLists();
+        };
+
+        window.addClientLogo = function () {
+            const fileInput = document.getElementById('new-client-file');
+            const file = fileInput.files[0];
+            if (!file) { showToast('الرجاء اختيار شعار عميل أولاً'); return; }
+            readFileAsDataURL(file, (dataUrl) => {
+                appData.clients.push({ id: Date.now(), image: dataUrl });
+                saveData();
+                renderClients();
+                renderAdminLists();
+                fileInput.value = '';
+                showToast('تمت إضافة شعار العميل!');
+            });
+        };
+
+        window.deleteClientLogo = function (id) {
+            appData.clients = appData.clients.filter(i => i.id !== id);
+            saveData();
+            renderClients();
+            renderAdminLists();
+        };
+
+        function renderAdminLists() {
+            document.getElementById('admin-portfolio-list').innerHTML = appData.portfolio.map(item => `
+                <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-white">
+                    <img src="${item.image}" class="w-full h-24 object-cover">
+                    <button type="button" onclick="deletePortfolioItem(${item.id})" class="absolute top-1 left-1 bg-red-600 text-white text-xs px-2 py-0.5 rounded-full cursor-pointer">حذف</button>
+                </div>
+            `).join('');
+
+            document.getElementById('admin-clients-list').innerHTML = appData.clients.map(item => `
+                <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-white p-2 flex items-center justify-center h-20">
+                    <img src="${item.image}" class="max-w-full max-h-full object-contain">
+                    <button type="button" onclick="deleteClientLogo(${item.id})" class="absolute top-1 left-1 bg-red-600 text-white text-xs px-1.5 py-0.5 rounded-full cursor-pointer">✕</button>
+                </div>
+            `).join('');
+        }
+
+        window.exportBackupJSON = function () {
+            const payload = { siteData: appData, customLogo: localStorage.getItem(LOGO_STORAGE_KEY) || null };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'athar-backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير النسخة الاحتياطية');
+        };
+
+        window.importBackupJSON = function (event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.siteData) { appData = { ...defaultData, ...parsed.siteData }; saveData(); }
+                    if (parsed.customLogo) localStorage.setItem(LOGO_STORAGE_KEY, parsed.customLogo);
+                    renderWebsite();
+                    openAdminModal();
+                    showToast('تم استيراد النسخة الاحتياطية!');
+                } catch (err) {
+                    showToast('ملف النسخة الاحتياطية غير صالح.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        };
+
+        // تهيئة التشغيل
+        loadData();
+        renderWebsite();
+        checkHashAdmin();
+    </script>
+</body>
+</html>
+```
