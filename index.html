@@ -140,8 +140,13 @@
                 <nav class="flex flex-wrap items-center justify-end gap-4 sm:gap-6 text-sm sm:text-base font-bold">
                     <a href="#about" class="hover:text-cyan-300 transition">من نحن</a>
                     <a href="#services" class="hover:text-cyan-300 transition">خدماتنا</a>
+                    <a href="#store" class="hover:text-cyan-300 transition">المتجر</a>
                     <a href="#portfolio" class="hover:text-cyan-300 transition">أعمالنا</a>
                     <a href="#order" class="hover:text-cyan-300 transition">اطلب الآن</a>
+                    <button type="button" onclick="openCartDrawer()" class="relative inline-flex items-center gap-2 bg-athar-teal hover:bg-athar-tealLight text-white px-4 py-2 rounded-full transition cursor-pointer">
+                        <span>السلة</span>
+                        <span id="cart-count-badge" class="bg-white text-athar-navy text-xs font-black px-2 py-0.5 rounded-full">0</span>
+                    </button>
                 </nav>
             </div>
             <div class="mt-2 text-right">
@@ -161,10 +166,14 @@
                     <p id="display-hero-subtitle" class="text-lg sm:text-xl text-cyan-100/90 font-semibold">
                         طباعة وإعلان بجودة تترك أثراً.
                     </p>
-                    <div class="pt-4">
+                    <div class="pt-4 flex flex-wrap gap-3 justify-center lg:justify-start">
                         <a id="hero-whatsapp-btn" href="https://wa.me/963998041690" target="_blank" rel="noopener noreferrer"
                            class="inline-flex items-center justify-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold text-base sm:text-lg px-8 py-3.5 rounded-full shadow-lg transition">
                             اطلب عبر واتساب
+                        </a>
+                        <a href="#store"
+                           class="inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white font-bold text-base sm:text-lg px-7 py-3.5 rounded-full border border-white/25 transition">
+                            تصفح المتجر
                         </a>
                     </div>
                 </div>
@@ -199,8 +208,34 @@
         </div>
     </section>
 
+    <!-- ======================== 3.5 قسم المتجر ======================== -->
+    <section id="store" class="py-14 sm:py-20 bg-athar-bgLight">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-right">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+                <div>
+                    <h2 class="text-3xl sm:text-4xl font-black text-athar-navy">المتجر</h2>
+                    <p class="text-slate-600 font-semibold mt-1">اختر منتجاتك وأضفها للسلة، والدفع عبر شام كاش ثم تأكيد الطلب على واتساب.</p>
+                </div>
+                <button type="button" onclick="openCartDrawer()"
+                        class="inline-flex items-center justify-center gap-2 bg-athar-navy hover:bg-slate-900 text-white font-bold px-6 py-3 rounded-full shadow-md transition cursor-pointer self-start sm:self-auto">
+                    <span>سلة الشراء</span>
+                    <span id="store-cart-count" class="bg-athar-teal text-white text-xs font-black px-2.5 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+
+            <!-- تبويبات الأقسام -->
+            <div id="store-categories" class="flex flex-wrap gap-2.5 mb-8"></div>
+
+            <!-- شبكة المنتجات -->
+            <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            <p id="store-empty" class="hidden text-slate-600 text-lg font-semibold py-6">
+                لا توجد منتجات منشورة في هذا القسم حالياً.
+            </p>
+        </div>
+    </section>
+
     <!-- ======================== 4. قسم من نحن ======================== -->
-    <section id="about" class="py-14 sm:py-20 bg-athar-bgLight">
+    <section id="about" class="py-14 sm:py-20 bg-white">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
                 <div class="md:col-span-7 text-right space-y-4">
@@ -221,7 +256,7 @@
     </section>
 
     <!-- ======================== 5. معرض أعمالنا ======================== -->
-    <section id="portfolio" class="py-14 sm:py-20 bg-white">
+    <section id="portfolio" class="py-14 sm:py-20 bg-athar-bgLight">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-right">
             <h2 class="text-3xl sm:text-4xl font-black text-athar-navy mb-4">معرض أعمالنا</h2>
             <div id="portfolio-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
@@ -232,7 +267,7 @@
     </section>
 
     <!-- ======================== 6. عملاؤنا ======================== -->
-    <section id="clients" class="py-14 sm:py-20 bg-athar-bgLight">
+    <section id="clients" class="py-14 sm:py-20 bg-white">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-right">
             <h2 class="text-3xl sm:text-4xl font-black text-athar-navy mb-4">عملاؤنا</h2>
             <div id="clients-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5"></div>
@@ -243,7 +278,7 @@
     </section>
 
     <!-- ======================== 7. ابدأ طلبك الآن ======================== -->
-    <section id="order" class="py-14 sm:py-20 bg-white">
+    <section id="order" class="py-14 sm:py-20 bg-athar-bgLight">
         <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="order-gradient rounded-3xl p-6 sm:p-10 shadow-2xl text-white">
                 <h2 class="text-3xl sm:text-4xl font-black text-center mb-6">ابدأ طلبك الآن</h2>
@@ -320,13 +355,124 @@
         </div>
     </footer>
 
+    <!-- ======================== درج سلة الشراء والدفع (شام كاش) ======================== -->
+    <div id="cart-backdrop" onclick="closeCartDrawer()" class="fixed inset-0 bg-slate-950/60 z-40 hidden"></div>
+    <aside id="cart-drawer" class="fixed top-0 left-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform -translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="bg-athar-navy text-white px-5 py-4 flex items-center justify-between">
+            <h3 class="text-xl font-black">سلة الشراء</h3>
+            <button type="button" onclick="closeCartDrawer()" class="text-white/80 hover:text-white text-2xl font-bold cursor-pointer">✕</button>
+        </div>
+
+        <div id="cart-items-list" class="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-4"></div>
+
+        <div class="border-t border-slate-200 p-5 bg-slate-50 space-y-4">
+            <div class="flex items-center justify-between text-lg font-black text-athar-navy">
+                <span>الإجمالي</span>
+                <span id="cart-total-price" dir="ltr">0</span>
+            </div>
+
+            <!-- بيانات شام كاش -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 text-right">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-athar-navy text-sm">الدفع عبر شام كاش (ShamCash)</span>
+                    <button type="button" onclick="copyShamCashCode()" class="text-xs font-bold bg-athar-teal text-white px-3 py-1 rounded-full hover:bg-athar-tealLight transition cursor-pointer">
+                        نسخ الكود
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <img id="shamcash-qr-img" src="1000323837.jpg" alt="QR شام كاش" class="w-24 h-24 object-contain rounded-xl border border-slate-200 bg-white shrink-0">
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <p class="text-xs text-slate-500 font-semibold">كود الحساب / الاستلام:</p>
+                        <p id="shamcash-code-text" class="text-xs font-extrabold text-athar-navy break-all select-all" dir="ltr">
+                            25e9aa3abdde974fa23ae61538c50f52
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <form id="checkout-form" class="space-y-3">
+                <input type="text" id="buyer-name" required placeholder="اسمك الكامل"
+                       class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-athar-teal">
+                <input type="text" id="buyer-phone" placeholder="رقم هاتفك (اختياري)"
+                       class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-athar-teal">
+                <input type="text" id="shamcash-tx-ref" placeholder="رقم عملية / مرجع تحويل شام كاش (اختياري)"
+                       class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-athar-teal">
+                <button type="submit"
+                        class="w-full bg-athar-teal hover:bg-athar-tealLight text-white font-extrabold py-3 rounded-full shadow-lg transition cursor-pointer">
+                    إتمام الطلب وإرسال إلى واتساب
+                </button>
+            </form>
+        </div>
+    </aside>
+
     <!-- إشعار بسيط -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-athar-navy text-white px-6 py-3 rounded-full shadow-2xl border border-cyan-400/40 font-bold text-sm"></div>
 
-    <!-- ======================== JavaScript ======================== -->
+    <!-- ======================== قاعدة البيانات والبرمجة ======================== -->
     <script>
         const STORAGE_KEY = 'athar_website_data_simple';
         const LOGO_STORAGE_KEY = 'athar_logo';
+        const CART_STORAGE_KEY = 'athar_store_cart_v1';
+
+        const STORE_CATEGORIES = [
+            { id: 'all', label: 'الكل' },
+            { id: 'printing', label: 'الطباعة' },
+            { id: 'boards', label: 'لوحات' },
+            { id: 'occasions', label: 'مناسبات' },
+            { id: 'decor', label: 'ديكورات' }
+        ];
+
+        // قاعدة البيانات المدمجة داخل الكود: عدّل الأقسام والمنتجات والصور والأسعار هنا مباشرة
+        const STORE_DB = {
+            currency: 'ل.س',
+            shamCash: {
+                code: '25e9aa3abdde974fa23ae61538c50f52',
+                qrImage: '1000323837.jpg'
+            },
+            products: [
+                {
+                    id: 'print-cards-100',
+                    category: 'printing',
+                    title: 'كروت شخصية (100 بطاقة)',
+                    desc: 'طباعة وجهين بجودة عالية مع سلوفان مطفي أو لامع.',
+                    price: 150000,
+                    image: 'photo.jpg'
+                },
+                {
+                    id: 'print-stickers-a4',
+                    category: 'printing',
+                    title: 'ملصقات ستيكر (شيت)',
+                    desc: 'مناسبة للمنتجات والعبوات وقابلة للقص حسب الشكل.',
+                    price: 90000,
+                    image: 'photo.jpg'
+                },
+                {
+                    id: 'board-acrylic-shop',
+                    category: 'boards',
+                    title: 'لوحة واجهة أكريليك',
+                    desc: 'لوحة أنيقة للمحلات والمكاتب بتشطيب متقن.',
+                    price: 850000,
+                    image: 'photo.jpg'
+                },
+                {
+                    id: 'occasion-welcome-stand',
+                    category: 'occasions',
+                    title: 'ستاند ترحيب مناسبات',
+                    desc: 'تصميم وطباعة مخصصة لحفلات الاستقبال والافتتاح.',
+                    price: 320000,
+                    image: 'photo.jpg'
+                },
+                {
+                    id: 'decor-wall-panel',
+                    category: 'decor',
+                    title: 'لوحة جدارية حديثة',
+                    desc: 'قطعة ديكور عصرية للمنازل والمكاتب جاهزة للتركيب.',
+                    price: 450000,
+                    image: 'photo.jpg'
+                }
+            ]
+        };
 
         const defaultData = {
             heroTitle: 'أثر، نطبع فكرتك لتبقى',
@@ -352,6 +498,9 @@
             clients: []
         };
 
+        let activeCategory = 'all';
+        let cart = [];
+
         function escapeHTML(str) {
             return String(str ?? '')
                 .replace(/&/g, '&amp;')
@@ -368,6 +517,11 @@
                 /^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,/i.test(trimmed) ||
                 /^(https?:\/\/|\/|\.\.?\/)?[a-zA-Z0-9._/-]+\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(trimmed)
             );
+        }
+
+        function formatPrice(amount) {
+            const num = Number(amount) || 0;
+            return `${num.toLocaleString('en-US')} ${STORE_DB.currency}`;
         }
 
         function showToast(msg) {
@@ -403,6 +557,24 @@
                     portfolio: [],
                     clients: []
                 };
+            }
+        }
+
+        function loadCart() {
+            try {
+                const raw = localStorage.getItem(CART_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                cart = Array.isArray(parsed) ? parsed.filter(i => i && typeof i.id === 'string' && Number(i.qty) > 0) : [];
+            } catch (e) {
+                cart = [];
+            }
+        }
+
+        function saveCart() {
+            try {
+                localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+            } catch (e) {
+                // تجاهل خطأ التخزين
             }
         }
 
@@ -492,6 +664,204 @@
             e.target.value = '';
         });
 
+        // ======================== عرض المتجر والسلة ========================
+        function getCategoryLabel(catId) {
+            const found = STORE_CATEGORIES.find(c => c.id === catId);
+            return found ? found.label : 'منتج';
+        }
+
+        function renderStoreCategories() {
+            const container = document.getElementById('store-categories');
+            container.innerHTML = STORE_CATEGORIES.map(cat => {
+                const active = cat.id === activeCategory;
+                return `
+                    <button type="button" onclick="selectStoreCategory('${escapeHTML(cat.id)}')"
+                            class="px-5 py-2.5 rounded-full text-sm font-extrabold transition cursor-pointer ${
+                                active
+                                    ? 'bg-athar-navy text-white shadow-md'
+                                    : 'bg-white text-athar-navy border border-slate-200 hover:border-athar-teal'
+                            }">
+                        ${escapeHTML(cat.label)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.selectStoreCategory = function (catId) {
+            activeCategory = catId;
+            renderStoreCategories();
+            renderStoreProducts();
+        };
+
+        function renderStoreProducts() {
+            const grid = document.getElementById('store-grid');
+            const empty = document.getElementById('store-empty');
+            const items = (STORE_DB.products || []).filter(p =>
+                p && (activeCategory === 'all' || p.category === activeCategory)
+            );
+
+            if (items.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            grid.innerHTML = items.map(item => {
+                const imgSrc = isSafeImageSrc(item.image) ? item.image.trim() : 'photo.jpg';
+                return `
+                    <div class="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-100 flex flex-col">
+                        <div class="aspect-square bg-slate-100 overflow-hidden">
+                            <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col justify-between space-y-4 text-right">
+                            <div class="space-y-1.5">
+                                <span class="inline-block text-xs font-bold text-athar-teal bg-cyan-50 px-3 py-1 rounded-full">
+                                    ${escapeHTML(getCategoryLabel(item.category))}
+                                </span>
+                                <h3 class="text-lg font-black text-athar-navy">${escapeHTML(item.title)}</h3>
+                                <p class="text-slate-600 text-sm leading-relaxed">${escapeHTML(item.desc || '')}</p>
+                            </div>
+                            <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                                <span class="text-base font-black text-athar-navy" dir="ltr">${escapeHTML(formatPrice(item.price))}</span>
+                                <button type="button" onclick="addToCart('${escapeHTML(item.id)}')"
+                                        class="bg-athar-teal hover:bg-athar-tealLight text-white text-sm font-extrabold px-4 py-2 rounded-full transition cursor-pointer">
+                                    أضف للسلة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.addToCart = function (productId) {
+            const product = STORE_DB.products.find(p => p.id === productId);
+            if (!product) return;
+            const existing = cart.find(c => c.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ id: product.id, qty: 1 });
+            }
+            saveCart();
+            renderCart();
+            showToast(`تمت إضافة "${product.title}" إلى السلة.`);
+        };
+
+        window.updateCartQty = function (productId, delta) {
+            const idx = cart.findIndex(c => c.id === productId);
+            if (idx === -1) return;
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) {
+                cart.splice(idx, 1);
+            }
+            saveCart();
+            renderCart();
+        };
+
+        window.removeFromCart = function (productId) {
+            cart = cart.filter(c => c.id !== productId);
+            saveCart();
+            renderCart();
+        };
+
+        function renderCart() {
+            const totalQty = cart.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+            document.getElementById('cart-count-badge').textContent = totalQty;
+            document.getElementById('store-cart-count').textContent = totalQty;
+
+            const list = document.getElementById('cart-items-list');
+            const totalEl = document.getElementById('cart-total-price');
+
+            if (cart.length === 0) {
+                list.innerHTML = '<p class="text-slate-500 font-semibold text-center py-10">سلة الشراء فارغة حالياً.</p>';
+                totalEl.textContent = formatPrice(0);
+                return;
+            }
+
+            let totalPrice = 0;
+            list.innerHTML = cart.map(entry => {
+                const product = STORE_DB.products.find(p => p.id === entry.id);
+                if (!product) return '';
+                const lineTotal = (Number(product.price) || 0) * entry.qty;
+                totalPrice += lineTotal;
+                const imgSrc = isSafeImageSrc(product.image) ? product.image.trim() : 'photo.jpg';
+
+                return `
+                    <div class="flex items-center gap-3 bg-slate-50 rounded-2xl p-3 border border-slate-200 text-right">
+                        <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(product.title)}" class="w-16 h-16 rounded-xl object-cover bg-white shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-extrabold text-athar-navy text-sm truncate">${escapeHTML(product.title)}</h4>
+                            <p class="text-xs text-slate-500 font-bold" dir="ltr">${escapeHTML(formatPrice(lineTotal))}</p>
+                            <div class="flex items-center gap-2 mt-2">
+                                <button type="button" onclick="updateCartQty('${escapeHTML(product.id)}', 1)" class="w-7 h-7 rounded-full bg-athar-navy text-white font-bold text-sm cursor-pointer">+</button>
+                                <span class="text-sm font-black px-1">${entry.qty}</span>
+                                <button type="button" onclick="updateCartQty('${escapeHTML(product.id)}', -1)" class="w-7 h-7 rounded-full bg-slate-200 text-athar-navy font-bold text-sm cursor-pointer">-</button>
+                                <button type="button" onclick="removeFromCart('${escapeHTML(product.id)}')" class="mr-auto text-xs font-bold text-red-600 hover:underline cursor-pointer">حذف</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalEl.textContent = formatPrice(totalPrice);
+        }
+
+        window.openCartDrawer = function () {
+            document.getElementById('cart-backdrop').classList.remove('hidden');
+            document.getElementById('cart-drawer').classList.remove('-translate-x-full');
+        };
+
+        window.closeCartDrawer = function () {
+            document.getElementById('cart-backdrop').classList.add('hidden');
+            document.getElementById('cart-drawer').classList.add('-translate-x-full');
+        };
+
+        window.copyShamCashCode = function () {
+            const code = STORE_DB.shamCash.code;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(() => showToast('تم نسخ كود شام كاش!')).catch(() => showToast('تعذر النسخ تلقائياً.'));
+            } else {
+                showToast('كود شام كاش: ' + code);
+            }
+        };
+
+        document.getElementById('checkout-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (cart.length === 0) {
+                showToast('أضف منتجات إلى السلة أولاً.');
+                return;
+            }
+
+            const buyerName = document.getElementById('buyer-name').value.trim();
+            const buyerPhone = document.getElementById('buyer-phone').value.trim();
+            const txRef = document.getElementById('shamcash-tx-ref').value.trim();
+            const cleanPhone = getCleanPhone(appData.phone);
+
+            let totalPrice = 0;
+            let itemsLines = '';
+            cart.forEach(entry => {
+                const product = STORE_DB.products.find(p => p.id === entry.id);
+                if (!product) return;
+                const lineTotal = (Number(product.price) || 0) * entry.qty;
+                totalPrice += lineTotal;
+                itemsLines += `• ${product.title} × ${entry.qty} (${formatPrice(lineTotal)})\n`;
+            });
+
+            let msg = 'مرحباً مطبعة أثر | ATHAR،\nطلب جديد من المتجر:\n';
+            msg += `• الاسم: ${buyerName}\n`;
+            if (buyerPhone) msg += `• الهاتف: ${buyerPhone}\n`;
+            msg += `• المنتجات:\n${itemsLines}`;
+            msg += `• الإجمالي: ${formatPrice(totalPrice)}\n`;
+            msg += `• طريقة الدفع: شام كاش (ShamCash)\n`;
+            msg += `• كود الحساب: ${STORE_DB.shamCash.code}\n`;
+            if (txRef) msg += `• رقم مرجع التحويل: ${txRef}\n`;
+
+            window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+            showToast('جاري تحويلك إلى واتساب لتأكيد الطلب...');
+        });
+
         // ======================== عرض الموقع ========================
         function renderWebsite() {
             const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY);
@@ -503,6 +873,11 @@
             document.getElementById('address-text').textContent = appData.address;
             document.getElementById('display-phone').textContent = appData.phone;
 
+            document.getElementById('shamcash-code-text').textContent = STORE_DB.shamCash.code;
+            if (isSafeImageSrc(STORE_DB.shamCash.qrImage)) {
+                document.getElementById('shamcash-qr-img').src = STORE_DB.shamCash.qrImage.trim();
+            }
+
             const cleanPhone = getCleanPhone(appData.phone);
             document.getElementById('hero-whatsapp-btn').href = `https://wa.me/${cleanPhone}`;
             document.getElementById('location-wa-btn').href = `https://wa.me/${cleanPhone}`;
@@ -513,8 +888,11 @@
             document.getElementById('location-map-btn').href = safeMapUrl;
 
             renderServices();
+            renderStoreCategories();
+            renderStoreProducts();
             renderPortfolio();
             renderClients();
+            renderCart();
         }
 
         function renderServices() {
@@ -587,6 +965,7 @@
 
         // تهيئة التشغيل
         loadData();
+        loadCart();
         renderWebsite();
     </script>
 </body>
