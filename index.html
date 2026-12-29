@@ -1326,5 +1326,82 @@
         syncPageFromHash();
         initMotion();
     </script>
+<style>
+.ath-wrap{position:relative}
+.ath-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.ath-actions{display:flex;align-items:center;gap:8px}
+.ath-tabs{order:3;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;font-weight:700}
+.ath-tabs a{text-align:center;padding:8px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.ath-tabs a.nav-link-active{background:rgba(103,232,249,.14);border-color:#67e8f9}
+.ath-tabs a::after,.ath-menu a::after{display:none!important}
+@media(min-width:640px){.ath-tabs{order:0;width:auto;display:flex;margin-inline-start:auto}.ath-tabs a{padding:8px 16px}}
+.ath-btn{width:40px;height:40px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.ath-btn i{width:18px;height:2px;background:#fff;border-radius:2px;transition:.35s}
+.ath-open .ath-btn{background:#0d7a94}
+.ath-open .ath-btn i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.ath-open .ath-btn i:nth-child(2){opacity:0}
+.ath-open .ath-btn i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.ath-menu{position:absolute;top:calc(100% + 12px);left:0;width:220px;padding:8px;border-radius:20px;background:#162a47;box-shadow:0 20px 40px -10px rgba(0,0,0,.5);font-weight:700;opacity:0;visibility:hidden;transform:translateY(-10px) scale(.92);transform-origin:top left;transition:.3s}
+.ath-menu a{display:block;padding:11px 14px;border-radius:12px;opacity:0;transform:translateX(16px);transition:.3s}
+.ath-menu a.nav-link-active{background:rgba(103,232,249,.12)}
+.ath-open .ath-menu{opacity:1;visibility:visible;transform:none}
+.ath-open .ath-menu a{opacity:1;transform:none}
+.ath-open .ath-menu a:nth-child(2){transition-delay:.05s}
+.ath-open .ath-menu a:nth-child(3){transition-delay:.1s}
+.ath-open .ath-menu a:nth-child(4){transition-delay:.15s}
+.ath-three{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px!important;max-width:28rem}
+.ath-three a{justify-content:center;gap:4px!important;padding:12px 2px!important;font-size:14px;white-space:nowrap}
+</style>
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  const make = (tag, cls) => Object.assign(document.createElement(tag), { className: cls });
+
+  /* 1) الشريط العلوي */
+  const nav = $('header nav'), row = nav.parentElement, wrap = row.parentElement;
+  const tabs = make('div', 'ath-tabs'), actions = make('div', 'ath-actions');
+  const menu = make('nav', 'ath-menu'), btn = make('button', 'ath-btn');
+  btn.type = 'button';
+  btn.setAttribute('aria-label', 'القائمة');
+  btn.innerHTML = '<i></i><i></i><i></i>';
+  const link = n => nav.querySelector('a[data-nav="' + n + '"]');
+  ['store', 'portfolio'].forEach(n => tabs.appendChild(link(n)));
+  ['home', 'about', 'services', 'order'].forEach(n => menu.appendChild(link(n)));
+  nav.querySelectorAll('button').forEach(b => actions.appendChild(b));
+  actions.appendChild(btn);
+  nav.remove();
+  row.className = 'ath-bar';
+  row.append(tabs, actions);
+  wrap.classList.add('ath-wrap');
+  wrap.appendChild(menu);
+  btn.onclick = () => wrap.classList.toggle('ath-open');
+  document.addEventListener('click', e => {
+    if (!btn.contains(e.target) && (!menu.contains(e.target) || e.target.closest('a')))
+      wrap.classList.remove('ath-open');
+  });
+
+  /* 2) أزرار التواصل بجانب بعضها */
+  $('#location-map-btn').parentElement.classList.add('ath-three');
+
+  /* 3) أسفل الصفحة بدون شعار */
+  $('footer').innerHTML = '<div class="text-center px-4 space-y-2"><p class="text-lg font-black">أثر | ATHAR</p><p class="text-sm font-semibold text-cyan-100">جميع الحقوق محفوظة لدى مطبعة أثر 2027</p></div>';
+
+  /* 4) إصلاح الروابط المباشرة وتكرار التنقل */
+  let handled = location.hash;
+  const go = window.navigateTo;
+  window.navigateTo = (...args) => { go(...args); handled = location.hash; };
+  window.removeEventListener('hashchange', syncPageFromHash);
+  window.addEventListener('hashchange', () => {
+    if (location.hash !== handled) { handled = location.hash; syncPageFromHash(); }
+  });
+
+  /* 5) صيغة عدد المنتجات */
+  document.querySelectorAll('#store-departments-grid span').forEach(s => {
+    const t = s.textContent.trim();
+    if (t === '1 منتجات') s.textContent = 'منتج واحد';
+    if (t === '2 منتجات') s.textContent = 'منتجان';
+  });
+})();
+</script>
 </body>
 </html>
