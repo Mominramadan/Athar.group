@@ -23,7 +23,7 @@
     <meta name="twitter:description" content="خدمات الطباعة والهويات البصرية والمطبوعات التجارية من أثر ATHAR.">
     <meta name="twitter:image" content="https://atharprint.sy/photo.jpg">
 
-        <!-- بيانات مهيكلة JSON-LD لنشاط محلي -->
+    <!-- بيانات مهيكلة JSON-LD لنشاط محلي -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -35,7 +35,7 @@
       "telephone": "+963998041690",
       "address": {
         "@type": "PostalAddress",
-        "streetAddress": "طلعة عمر الكامل، جانب جامع الهبوبي، طلعة الجامع الكبير",
+        "streetAddress": "طلعة عمر الكامل، جانب جامع الهبوبي",
         "addressLocality": "معرة النعمان",
         "addressRegion": "إدلب",
         "addressCountry": "SY"
@@ -314,13 +314,11 @@
     <footer class="bg-athar-navy text-white py-8">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
             <span class="text-lg sm:text-xl font-black tracking-wide">أثر | ATHAR</span>
-            <div id="footer-logo-trigger" class="logo-wrapper flex items-center select-none cursor-pointer" data-variant="footer" title="أثر | ATHAR">
+            <div class="logo-wrapper flex items-center select-none" data-variant="footer">
                 <img src="photo.jpg" alt="أثر | ATHAR" class="athar-logo-img h-14 w-auto object-contain rounded-lg" onerror="handleLogoError(this)">
             </div>
         </div>
     </footer>
-
-    
 
     <!-- إشعار بسيط -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-athar-navy text-white px-6 py-3 rounded-full shadow-2xl border border-cyan-400/40 font-bold text-sm"></div>
@@ -329,14 +327,14 @@
     <script>
         const STORAGE_KEY = 'athar_website_data_simple';
         const LOGO_STORAGE_KEY = 'athar_logo';
-        
+
         const defaultData = {
             heroTitle: 'أثر، نطبع فكرتك لتبقى',
             heroSubtitle: 'طباعة وإعلان بجودة تترك أثراً.',
             aboutText: 'في أثر نجمع الطباعة والدعاية والإعلان والديكورات الحديثة والحدادة الإفرنجية تحت سقف واحد، لنقدّم لك عملاً متكاملاً من الفكرة حتى التسليم. خبرة تتجاوز خمس سنوات في جميع هذه المجالات، وعناية بالتفاصيل وجودة تدوم، لأن عملنا يحمل اسمنا.',
             address: 'إدلب - معرة النعمان - طلعة عمر الكامل، جانب جامع الهبوبي',
             phone: '+963998041690',
-            mapUrl: "https://maps.google.com/?q=Ma'arat+al-Nu'man+Syria",
+            mapUrl: 'https://maps.app.goo.gl/eryVzYArjZ1QXtzt6',
             services: [
                 { title: 'الطباعة', desc: 'كروت شخصية، بروشورات، فلايرات، ستيكرات وكل المطبوعات.' },
                 { title: 'الدعاية والإعلان', desc: 'لوحات وبنرات وهوية إعلانية تبرز محلك ومنتجك.' },
@@ -347,7 +345,30 @@
             clients: []
         };
 
-        let appData = { ...defaultData };
+        let appData = {
+            ...defaultData,
+            services: defaultData.services.map(s => ({ ...s })),
+            portfolio: [],
+            clients: []
+        };
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function isSafeImageSrc(src) {
+            if (typeof src !== 'string') return false;
+            const trimmed = src.trim();
+            return (
+                /^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,/i.test(trimmed) ||
+                /^(https?:\/\/|\/|\.\.?\/)?[a-zA-Z0-9._/-]+\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(trimmed)
+            );
+        }
 
         function showToast(msg) {
             const el = document.getElementById('toast');
@@ -365,19 +386,23 @@
                     appData = {
                         ...defaultData,
                         ...parsed,
-                        services: Array.isArray(parsed.services) && parsed.services.length ? parsed.services : defaultData.services
+                        services: Array.isArray(parsed.services) && parsed.services.length
+                            ? parsed.services.map(s => ({
+                                title: typeof s?.title === 'string' ? s.title : '',
+                                desc: typeof s?.desc === 'string' ? s.desc : ''
+                            }))
+                            : defaultData.services.map(s => ({ ...s })),
+                        portfolio: Array.isArray(parsed.portfolio) ? parsed.portfolio : [],
+                        clients: Array.isArray(parsed.clients) ? parsed.clients : []
                     };
                 }
             } catch (e) {
-                appData = { ...defaultData };
-            }
-        }
-
-        function saveData() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-            } catch (e) {
-                showToast('مساحة التخزين ممتلئة! قلل حجم أو عدد الصور.');
+                appData = {
+                    ...defaultData,
+                    services: defaultData.services.map(s => ({ ...s })),
+                    portfolio: [],
+                    clients: []
+                };
             }
         }
 
@@ -388,42 +413,60 @@
         function readFileAsDataURL(file, cb) {
             const reader = new FileReader();
             reader.onload = (e) => cb(e.target.result);
+            reader.onerror = () => showToast('تعذر قراءة الملف.');
             reader.readAsDataURL(file);
         }
 
         // ======================== معالجة الشعار الذكية ========================
         function applyLogoSrc(src) {
+            const safeSrc = isSafeImageSrc(src) ? src.trim() : 'photo.jpg';
             document.querySelectorAll('.logo-wrapper').forEach(wrapper => {
                 const variant = wrapper.getAttribute('data-variant');
                 const cls = variant === 'hero'
                     ? 'athar-logo-img w-full h-full object-contain rounded-2xl'
-                    : variant === 'footer'
-                        ? 'athar-logo-img h-14 w-auto object-contain rounded-lg'
-                        : 'athar-logo-img h-14 w-auto object-contain rounded-lg';
-                wrapper.innerHTML = `<img src="${src}" alt="أثر | ATHAR" class="${cls}" onerror="handleLogoError(this)">`;
+                    : 'athar-logo-img h-14 w-auto object-contain rounded-lg';
+
+                let img = wrapper.querySelector('img.athar-logo-img');
+                if (!img) {
+                    wrapper.innerHTML = '';
+                    img = document.createElement('img');
+                    img.alt = 'أثر | ATHAR';
+                    img.onerror = function () { handleLogoError(this); };
+                    wrapper.appendChild(img);
+                }
+                img.className = cls;
+                if (img.getAttribute('src') !== safeSrc) {
+                    img.src = safeSrc;
+                }
             });
         }
 
         window.handleLogoError = function (imgEl) {
-            // إذا فشل تحميل الشعار المحفوظ سابقاً أو photo.jpg
             const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY);
-            if (savedLogo && imgEl.getAttribute('src') !== savedLogo) {
-                imgEl.src = savedLogo;
+            const currentSrc = imgEl.getAttribute('src') || '';
+            if (savedLogo && isSafeImageSrc(savedLogo) && currentSrc !== savedLogo.trim()) {
+                imgEl.src = savedLogo.trim();
                 return;
             }
-            // عرض زر بسيط لرفع الشعار
+            if (currentSrc !== 'photo.jpg' && !savedLogo) {
+                imgEl.src = 'photo.jpg';
+                return;
+            }
+
             const wrapper = imgEl.closest('.logo-wrapper');
             if (!wrapper) return;
             const variant = wrapper.getAttribute('data-variant');
             const sizeCls = variant === 'hero'
                 ? 'px-5 py-3 text-sm sm:text-base'
                 : 'px-3 py-1.5 text-xs';
-            wrapper.innerHTML = `
-                <button type="button" onclick="triggerQuickLogoUpload()"
-                        class="bg-athar-teal/90 hover:bg-athar-tealLight text-white font-bold rounded-xl border border-white/25 transition cursor-pointer ${sizeCls}">
-                    رفع الشعار
-                </button>
-            `;
+
+            wrapper.innerHTML = '';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `bg-athar-teal/90 hover:bg-athar-tealLight text-white font-bold rounded-xl border border-white/25 transition cursor-pointer ${sizeCls}`;
+            btn.textContent = 'رفع الشعار';
+            btn.addEventListener('click', triggerQuickLogoUpload);
+            wrapper.appendChild(btn);
         };
 
         window.triggerQuickLogoUpload = function () {
@@ -434,6 +477,10 @@
             const file = e.target.files[0];
             if (!file) return;
             readFileAsDataURL(file, (dataUrl) => {
+                if (!isSafeImageSrc(dataUrl)) {
+                    showToast('صيغة الصورة غير مدعومة.');
+                    return;
+                }
                 try {
                     localStorage.setItem(LOGO_STORAGE_KEY, dataUrl);
                     applyLogoSrc(dataUrl);
@@ -460,7 +507,10 @@
             document.getElementById('hero-whatsapp-btn').href = `https://wa.me/${cleanPhone}`;
             document.getElementById('location-wa-btn').href = `https://wa.me/${cleanPhone}`;
             document.getElementById('location-call-btn').href = `tel:${appData.phone}`;
-            document.getElementById('location-map-btn').href = appData.mapUrl || "https://maps.google.com/?q=Ma'arat+al-Nu'man+Syria";
+
+            const mapUrl = (appData.mapUrl || '').trim();
+            const safeMapUrl = /^https?:\/\//i.test(mapUrl) ? mapUrl : 'https://maps.app.goo.gl/eryVzYArjZ1QXtzt6';
+            document.getElementById('location-map-btn').href = safeMapUrl;
 
             renderServices();
             renderPortfolio();
@@ -471,8 +521,8 @@
             const grid = document.getElementById('services-grid');
             grid.innerHTML = appData.services.map(s => `
                 <div class="bg-white rounded-2xl shadow-lg shadow-slate-200/80 border border-slate-100 border-t-4 border-t-athar-teal p-6 text-right">
-                    <h3 class="text-xl font-extrabold text-athar-navy mb-2">${s.title}</h3>
-                    <p class="text-slate-600 leading-relaxed text-sm sm:text-base">${s.desc}</p>
+                    <h3 class="text-xl font-extrabold text-athar-navy mb-2">${escapeHTML(s.title)}</h3>
+                    <p class="text-slate-600 leading-relaxed text-sm sm:text-base">${escapeHTML(s.desc)}</p>
                 </div>
             `).join('');
         }
@@ -480,18 +530,20 @@
         function renderPortfolio() {
             const grid = document.getElementById('portfolio-grid');
             const empty = document.getElementById('portfolio-empty');
-            if (!appData.portfolio || appData.portfolio.length === 0) {
+            const validItems = (appData.portfolio || []).filter(item => item && isSafeImageSrc(item.image));
+
+            if (validItems.length === 0) {
                 grid.innerHTML = '';
                 empty.classList.remove('hidden');
                 return;
             }
             empty.classList.add('hidden');
-            grid.innerHTML = appData.portfolio.map(item => `
+            grid.innerHTML = validItems.map(item => `
                 <div class="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-100">
                     <div class="aspect-square overflow-hidden bg-slate-100">
-                        <img src="${item.image}" alt="${item.title || 'عمل أثر'}" class="w-full h-full object-cover">
+                        <img src="${escapeHTML(item.image.trim())}" alt="${escapeHTML(item.title || 'عمل أثر')}" class="w-full h-full object-cover">
                     </div>
-                    ${item.title ? `<div class="p-3 text-right font-bold text-athar-navy text-sm">${item.title}</div>` : ''}
+                    ${item.title ? `<div class="p-3 text-right font-bold text-athar-navy text-sm">${escapeHTML(item.title)}</div>` : ''}
                 </div>
             `).join('');
         }
@@ -499,15 +551,17 @@
         function renderClients() {
             const grid = document.getElementById('clients-grid');
             const empty = document.getElementById('clients-empty');
-            if (!appData.clients || appData.clients.length === 0) {
+            const validItems = (appData.clients || []).filter(item => item && isSafeImageSrc(item.image));
+
+            if (validItems.length === 0) {
                 grid.innerHTML = '';
                 empty.classList.remove('hidden');
                 return;
             }
             empty.classList.add('hidden');
-            grid.innerHTML = appData.clients.map(item => `
+            grid.innerHTML = validItems.map(item => `
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-center aspect-square">
-                    <img src="${item.image}" alt="شعار عميل" class="max-w-full max-h-full object-contain">
+                    <img src="${escapeHTML(item.image.trim())}" alt="شعار عميل" class="max-w-full max-h-full object-contain">
                 </div>
             `).join('');
         }
@@ -521,7 +575,7 @@
             const details = document.getElementById('order-details').value.trim();
             const cleanPhone = getCleanPhone(appData.phone);
 
-            let msg = `مرحباً مطبعة أثر | ATHAR،\nلدي طلب جديد:\n`;
+            let msg = 'مرحباً مطبعة أثر | ATHAR،\nلدي طلب جديد:\n';
             msg += `• الاسم: ${name}\n`;
             msg += `• الخدمة: ${service}\n`;
             if (quantity) msg += `• الكمية أو المقاس: ${quantity}\n`;
@@ -531,210 +585,9 @@
             showToast('جاري فتح واتساب لإرسال طلبك...');
         });
 
-        // ======================== لوحة التحكم السرية ========================
-        let footerClicks = 0;
-        let footerTimer = null;
-        document.getElementById('footer-logo-trigger').addEventListener('click', (e) => {
-            // إذا كان زر "رفع الشعار" ظاهراً داخل الفوتر نتركه يعمل ولا نعده كضغطة إدارية
-            if (e.target.tagName === 'BUTTON') return;
-            footerClicks++;
-            clearTimeout(footerTimer);
-            if (footerClicks >= 5) {
-                footerClicks = 0;
-                openPasswordModal();
-            } else {
-                footerTimer = setTimeout(() => { footerClicks = 0; }, 1800);
-            }
-        });
-
-        function checkHashAdmin() {
-            if (window.location.hash === '#admin') openPasswordModal();
-        }
-        window.addEventListener('hashchange', checkHashAdmin);
-
-        function openPasswordModal() {
-            document.getElementById('admin-password-input').value = '';
-            document.getElementById('password-error').classList.add('hidden');
-            document.getElementById('password-modal').classList.remove('hidden');
-        }
-        window.closePasswordModal = function () {
-            document.getElementById('password-modal').classList.add('hidden');
-        };
-
-        document.getElementById('password-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            if (document.getElementById('admin-password-input').value === ADMIN_PASSWORD) {
-                closePasswordModal();
-                openAdminModal();
-            } else {
-                document.getElementById('password-error').classList.remove('hidden');
-            }
-        });
-
-        function openAdminModal() {
-            document.getElementById('edit-hero-title').value = appData.heroTitle;
-            document.getElementById('edit-hero-subtitle').value = appData.heroSubtitle;
-            document.getElementById('edit-about-text').value = appData.aboutText;
-            document.getElementById('edit-address').value = appData.address;
-            document.getElementById('edit-phone').value = appData.phone;
-            document.getElementById('edit-map-url').value = appData.mapUrl || '';
-            renderAdminServicesEditor();
-            renderAdminLists();
-            document.getElementById('admin-modal').classList.remove('hidden');
-        }
-        window.closeAdminModal = function () {
-            document.getElementById('admin-modal').classList.add('hidden');
-        };
-
-        function renderAdminServicesEditor() {
-            document.getElementById('admin-services-editor').innerHTML = appData.services.map((s, idx) => `
-                <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
-                    <input type="text" data-service-title="${idx}" value="${s.title}" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 font-bold text-sm">
-                    <textarea data-service-desc="${idx}" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">${s.desc}</textarea>
-                </div>
-            `).join('');
-        }
-
-        window.saveServicesChanges = function () {
-            appData.services = appData.services.map((s, idx) => ({
-                title: document.querySelector(`[data-service-title="${idx}"]`).value.trim() || s.title,
-                desc: document.querySelector(`[data-service-desc="${idx}"]`).value.trim() || s.desc
-            }));
-            saveData();
-            renderServices();
-            showToast('تم حفظ الخدمات بنجاح!');
-        };
-
-        window.saveTextChanges = function () {
-            appData.heroTitle = document.getElementById('edit-hero-title').value.trim() || defaultData.heroTitle;
-            appData.heroSubtitle = document.getElementById('edit-hero-subtitle').value.trim() || defaultData.heroSubtitle;
-            appData.aboutText = document.getElementById('edit-about-text').value.trim() || defaultData.aboutText;
-            appData.address = document.getElementById('edit-address').value.trim() || defaultData.address;
-            appData.phone = document.getElementById('edit-phone').value.trim() || defaultData.phone;
-            appData.mapUrl = document.getElementById('edit-map-url').value.trim() || defaultData.mapUrl;
-            saveData();
-            renderWebsite();
-            showToast('تم حفظ التعديلات بنجاح!');
-        };
-
-        document.getElementById('admin-logo-upload').addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            readFileAsDataURL(file, (dataUrl) => {
-                try {
-                    localStorage.setItem(LOGO_STORAGE_KEY, dataUrl);
-                    applyLogoSrc(dataUrl);
-                    showToast('تم تحديث الشعار بنجاح!');
-                } catch (err) {
-                    showToast('حجم الصورة كبير جداً.');
-                }
-            });
-            e.target.value = '';
-        });
-
-        window.resetCustomLogo = function () {
-            localStorage.removeItem(LOGO_STORAGE_KEY);
-            applyLogoSrc('photo.jpg');
-            showToast('تمت استعادة photo.jpg');
-        };
-
-        window.addPortfolioItem = function () {
-            const fileInput = document.getElementById('new-portfolio-file');
-            const titleInput = document.getElementById('new-portfolio-title');
-            const file = fileInput.files[0];
-            if (!file) { showToast('الرجاء اختيار صورة أولاً'); return; }
-            readFileAsDataURL(file, (dataUrl) => {
-                appData.portfolio.push({ id: Date.now(), title: titleInput.value.trim(), image: dataUrl });
-                saveData();
-                renderPortfolio();
-                renderAdminLists();
-                fileInput.value = '';
-                titleInput.value = '';
-                showToast('تمت إضافة الصورة للمعرض!');
-            });
-        };
-
-        window.deletePortfolioItem = function (id) {
-            appData.portfolio = appData.portfolio.filter(i => i.id !== id);
-            saveData();
-            renderPortfolio();
-            renderAdminLists();
-        };
-
-        window.addClientLogo = function () {
-            const fileInput = document.getElementById('new-client-file');
-            const file = fileInput.files[0];
-            if (!file) { showToast('الرجاء اختيار شعار عميل أولاً'); return; }
-            readFileAsDataURL(file, (dataUrl) => {
-                appData.clients.push({ id: Date.now(), image: dataUrl });
-                saveData();
-                renderClients();
-                renderAdminLists();
-                fileInput.value = '';
-                showToast('تمت إضافة شعار العميل!');
-            });
-        };
-
-        window.deleteClientLogo = function (id) {
-            appData.clients = appData.clients.filter(i => i.id !== id);
-            saveData();
-            renderClients();
-            renderAdminLists();
-        };
-
-        function renderAdminLists() {
-            document.getElementById('admin-portfolio-list').innerHTML = appData.portfolio.map(item => `
-                <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-white">
-                    <img src="${item.image}" class="w-full h-24 object-cover">
-                    <button type="button" onclick="deletePortfolioItem(${item.id})" class="absolute top-1 left-1 bg-red-600 text-white text-xs px-2 py-0.5 rounded-full cursor-pointer">حذف</button>
-                </div>
-            `).join('');
-
-            document.getElementById('admin-clients-list').innerHTML = appData.clients.map(item => `
-                <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-white p-2 flex items-center justify-center h-20">
-                    <img src="${item.image}" class="max-w-full max-h-full object-contain">
-                    <button type="button" onclick="deleteClientLogo(${item.id})" class="absolute top-1 left-1 bg-red-600 text-white text-xs px-1.5 py-0.5 rounded-full cursor-pointer">✕</button>
-                </div>
-            `).join('');
-        }
-
-        window.exportBackupJSON = function () {
-            const payload = { siteData: appData, customLogo: localStorage.getItem(LOGO_STORAGE_KEY) || null };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'athar-backup.json';
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('تم تصدير النسخة الاحتياطية');
-        };
-
-        window.importBackupJSON = function (event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (parsed.siteData) { appData = { ...defaultData, ...parsed.siteData }; saveData(); }
-                    if (parsed.customLogo) localStorage.setItem(LOGO_STORAGE_KEY, parsed.customLogo);
-                    renderWebsite();
-                    openAdminModal();
-                    showToast('تم استيراد النسخة الاحتياطية!');
-                } catch (err) {
-                    showToast('ملف النسخة الاحتياطية غير صالح.');
-                }
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        };
-
         // تهيئة التشغيل
         loadData();
         renderWebsite();
-        checkHashAdmin();
     </script>
 </body>
 </html>
-```
