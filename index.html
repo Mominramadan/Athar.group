@@ -178,50 +178,6 @@
         .fav-btn svg {
             transition: transform 0.25s ease, fill 0.25s ease, stroke 0.25s ease;
         }
-
-        /* أنيميشن القائمة المنسدلة في الهيدر */
-        .header-dropdown-panel {
-            opacity: 0;
-            transform: translateY(-10px) scale(0.97);
-            transform-origin: top right;
-            pointer-events: none;
-            visibility: hidden;
-            transition:
-                opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                visibility 0.24s ease;
-        }
-        .header-dropdown-panel.is-open {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-            pointer-events: auto;
-            visibility: visible;
-        }
-        .header-dropdown-item {
-            opacity: 0;
-            transform: translateX(8px);
-            transition:
-                opacity 0.22s ease,
-                transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                background-color 0.2s ease,
-                color 0.2s ease;
-        }
-        .header-dropdown-panel.is-open .header-dropdown-item {
-            opacity: 1;
-            transform: translateX(0);
-        }
-        .header-dropdown-panel.is-open .header-dropdown-item:nth-child(1) { transition-delay: 0.03s; }
-        .header-dropdown-panel.is-open .header-dropdown-item:nth-child(2) { transition-delay: 0.06s; }
-        .header-dropdown-panel.is-open .header-dropdown-item:nth-child(3) { transition-delay: 0.09s; }
-        .header-dropdown-panel.is-open .header-dropdown-item:nth-child(4) { transition-delay: 0.12s; }
-        .header-dropdown-panel.is-open .header-dropdown-item:nth-child(5) { transition-delay: 0.15s; }
-
-        .dropdown-chevron {
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        [aria-expanded="true"] .dropdown-chevron {
-            transform: rotate(180deg);
-        }
     </style>
 </head>
 
@@ -231,93 +187,37 @@
     <input type="file" id="quick-logo-input" accept="image/*" class="hidden">
 
     <!-- ======================== 1. الهيدر المشترك ======================== -->
-    <header id="site-header" class="bg-athar-navy text-white py-3 px-4 sm:px-6 lg:px-8 sticky top-0 z-30 shadow-lg shadow-athar-navy/20 backdrop-blur-md bg-athar-navy/95">
+    <header class="bg-athar-navy text-white pt-4 pb-3 px-4 sm:px-6 lg:px-8 sticky top-0 z-30 shadow-lg shadow-athar-navy/20 backdrop-blur-md bg-athar-navy/95">
         <div class="max-w-5xl mx-auto">
-            <div class="flex items-center justify-between gap-2.5 sm:gap-4">
+            <div class="flex items-center justify-between gap-3">
                 <!-- الشعار يمين -->
-                <a href="#home" onclick="navigateTo('home'); closeHeaderMenu(); return false;" class="flex items-center shrink-0">
+                <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center shrink-0">
                     <div class="logo-wrapper flex items-center" data-variant="header">
-                        <img src="photo.jpg" alt="أثر | ATHAR" class="athar-logo-img h-12 sm:h-14 w-auto object-contain rounded-lg" onerror="handleLogoError(this)">
+                        <img src="photo.jpg" alt="أثر | ATHAR" class="athar-logo-img h-14 w-auto object-contain rounded-lg" onerror="handleLogoError(this)">
                     </div>
                 </a>
 
-                <!-- الروابط: قائمة منسدلة لبقية الأقسام + المتجر، الموقع، السلة ظاهرة دائماً -->
-                <nav class="flex items-center justify-end gap-2 sm:gap-3.5 text-sm sm:text-base font-bold">
-                    <!-- قائمة منسدلة على الجوال -->
-                    <div class="relative md:hidden" id="mobile-menu-container">
-                        <button type="button"
-                                id="mobile-menu-btn"
-                                aria-expanded="false"
-                                aria-controls="mobile-dropdown-menu"
-                                onclick="toggleHeaderMenu(event)"
-                                class="icon-btn-pulse inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/10 hover:bg-white/15 text-white border border-white/15 cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h12"/>
-                            </svg>
-                            <span>القائمة</span>
-                            <svg class="dropdown-chevron w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                            </svg>
-                        </button>
+                <!-- الروابط -->
+                <nav class="flex flex-wrap items-center justify-end gap-3 sm:gap-5 text-sm sm:text-base font-bold">
+                    <a href="#home" data-nav="home" onclick="navigateTo('home'); return false;" class="nav-item hover:text-cyan-300 transition">الرئيسية</a>
+                    <a href="#about" data-nav="about" onclick="navigateToSection('about'); return false;" class="hover:text-cyan-300 transition">من نحن</a>
+                    <a href="#services" data-nav="services" onclick="navigateToSection('services'); return false;" class="hover:text-cyan-300 transition">خدماتنا</a>
+                    <a href="#store" data-nav="store" onclick="navigateTo('store'); return false;" class="nav-item hover:text-cyan-300 transition">المتجر</a>
+                    <a href="#portfolio" data-nav="portfolio" onclick="navigateTo('portfolio'); return false;" class="nav-item hover:text-cyan-300 transition">معرض الأعمال</a>
+                    <a href="#order" data-nav="order" onclick="navigateToSection('order'); return false;" class="hover:text-cyan-300 transition">اطلب الآن</a>
 
-                        <div id="mobile-dropdown-menu"
-                             role="menu"
-                             class="header-dropdown-panel absolute right-0 mt-2.5 w-52 rounded-2xl bg-athar-navyCard/98 backdrop-blur-xl border border-white/15 shadow-2xl p-1.5 z-50">
-                            <a href="#home" role="menuitem" data-nav="home"
-                               onclick="navigateTo('home'); closeHeaderMenu(); return false;"
-                               class="header-dropdown-item nav-item flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 hover:text-cyan-300">
-                                <span>الرئيسية</span>
-                            </a>
-                            <a href="#about" role="menuitem" data-nav="about"
-                               onclick="navigateToSection('about'); closeHeaderMenu(); return false;"
-                               class="header-dropdown-item flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 hover:text-cyan-300">
-                                <span>من نحن</span>
-                            </a>
-                            <a href="#services" role="menuitem" data-nav="services"
-                               onclick="navigateToSection('services'); closeHeaderMenu(); return false;"
-                               class="header-dropdown-item flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 hover:text-cyan-300">
-                                <span>خدماتنا</span>
-                            </a>
-                            <a href="#portfolio" role="menuitem" data-nav="portfolio"
-                               onclick="navigateTo('portfolio'); closeHeaderMenu(); return false;"
-                               class="header-dropdown-item nav-item flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 hover:text-cyan-300">
-                                <span>معرض الأعمال</span>
-                            </a>
-                            <a href="#order" role="menuitem" data-nav="order"
-                               onclick="navigateToSection('order'); closeHeaderMenu(); return false;"
-                               class="header-dropdown-item flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 hover:text-cyan-300">
-                                <span>اطلب الآن</span>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- روابط الشاشات المتوسطة والكبيرة -->
-                    <div class="hidden md:flex items-center gap-4 lg:gap-5">
-                        <a href="#home" data-nav="home" onclick="navigateTo('home'); return false;" class="nav-item hover:text-cyan-300 transition whitespace-nowrap">الرئيسية</a>
-                        <a href="#about" data-nav="about" onclick="navigateToSection('about'); return false;" class="hover:text-cyan-300 transition whitespace-nowrap">من نحن</a>
-                        <a href="#services" data-nav="services" onclick="navigateToSection('services'); return false;" class="hover:text-cyan-300 transition whitespace-nowrap">خدماتنا</a>
-                        <a href="#portfolio" data-nav="portfolio" onclick="navigateTo('portfolio'); return false;" class="nav-item hover:text-cyan-300 transition whitespace-nowrap">معرض الأعمال</a>
-                        <a href="#order" data-nav="order" onclick="navigateToSection('order'); return false;" class="hover:text-cyan-300 transition whitespace-nowrap">اطلب الآن</a>
-                    </div>
-
-                    <!-- المتجر ظاهر دائماً -->
-                    <a href="#store" data-nav="store" onclick="navigateTo('store'); closeHeaderMenu(); return false;"
-                       class="nav-item icon-btn-pulse inline-flex items-center px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 transition whitespace-nowrap">
-                        المتجر
-                    </a>
-
-                    <!-- أيقونة الموقع ظاهرة دائماً -->
-                    <button type="button" onclick="navigateToSection('location'); closeHeaderMenu();" title="موقعنا" aria-label="موقعنا"
-                            class="icon-btn-pulse relative inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 hover:bg-athar-teal text-white border border-white/15 cursor-pointer shrink-0">
+                    <!-- أيقونة الموقع فقط بتصميم أنيق -->
+                    <button type="button" onclick="navigateToSection('location')" title="موقعنا" aria-label="موقعنا"
+                            class="icon-btn-pulse relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 hover:bg-athar-teal text-white border border-white/15 cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-5.686-7-12a7 7 0 1114 0c0 6.314-7 12-7 12z"/>
                             <circle cx="12" cy="9" r="2.5"/>
                         </svg>
                     </button>
 
-                    <!-- أيقونة السلة ظاهرة دائماً -->
-                    <button type="button" onclick="openCartDrawer(); closeHeaderMenu();" title="السلة" aria-label="السلة"
-                            class="icon-btn-pulse relative inline-flex items-center gap-1.5 bg-athar-teal hover:bg-athar-tealLight text-white pl-2 pr-2.5 sm:pl-2.5 sm:pr-3 py-1.5 sm:py-2 rounded-full shadow-md cursor-pointer shrink-0">
+                    <!-- أيقونة السلة فقط وبجانبها الرقم -->
+                    <button type="button" onclick="openCartDrawer()" title="السلة" aria-label="السلة"
+                            class="icon-btn-pulse relative inline-flex items-center gap-1.5 bg-athar-teal hover:bg-athar-tealLight text-white pl-2.5 pr-3 py-2 rounded-full shadow-md cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/>
                         </svg>
@@ -459,37 +359,972 @@
                     </div>
                 </div>
             </section>
+
+            <!-- موقعنا -->
+            <section id="location" class="py-14 sm:py-20 bg-white">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-right space-y-3">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="w-11 h-11 rounded-2xl bg-athar-navy text-cyan-300 inline-flex items-center justify-center shadow-md">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-5.686-7-12a7 7 0 1114 0c0 6.314-7 12-7 12z"/>
+                                <circle cx="12" cy="9" r="2.5"/>
+                            </svg>
+                        </span>
+                        <h2 class="text-3xl sm:text-4xl font-black text-athar-navy">موقعنا</h2>
+                    </div>
+
+                    <p id="address-text" class="text-slate-700 text-lg font-semibold leading-relaxed">
+                        إدلب - معرة النعمان - طلعة عمر الكامل، جانب جامع الهبوبي
+                    </p>
+
+                    <p class="text-slate-600 text-base font-semibold">للتواصل والاستفسار (اتصال وواتساب):</p>
+                    <p id="display-phone" class="text-2xl sm:text-3xl font-black text-athar-navy tracking-wide" dir="ltr">
+                        +963998041690
+                    </p>
+
+                    <div class="pt-3 flex flex-wrap justify-start gap-3">
+                        <a id="location-map-btn" href="https://maps.app.goo.gl/eryVzYArjZ1QXtzt6" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2 bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-5.686-7-12a7 7 0 1114 0c0 6.314-7 12-7 12z"/>
+                                <circle cx="12" cy="9" r="2.5"/>
+                            </svg>
+                            <span>افتح الخريطة</span>
+                        </a>
+                        <a id="location-call-btn" href="tel:+963998041690"
+                           class="inline-flex items-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition">
+                            اتصل بنا
+                        </a>
+                        <a id="location-wa-btn" href="https://wa.me/963998041690" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition">
+                            واتساب
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- الصفحة 2: بوابة المتجر المستقلة (الأقسام فقط — كل قسم ينقل لصفحة مستقلة) -->
+        <!-- ========================================================================= -->
+        <div id="page-store" class="page-view hidden">
+            <section class="bg-athar-navy text-white py-12 sm:py-16">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="text-right space-y-2">
+                        <p class="text-cyan-300 text-sm font-bold">متجر أثر الإلكتروني</p>
+                        <h1 class="text-3xl sm:text-5xl font-black">أقسام المتجر</h1>
+                        <p class="text-cyan-100/90 font-semibold max-w-2xl">
+                            اختر القسم للانتقال إلى صفحته المستقلة واستعراض المنتجات.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="openCartDrawer()" aria-label="السلة"
+                                class="icon-btn-pulse inline-flex items-center gap-2 bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-5 py-3 rounded-full shadow-md cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/>
+                            </svg>
+                            <span id="store-cart-count" class="bg-white text-athar-navy text-xs font-black px-2 py-0.5 rounded-full">0</span>
+                        </button>
+                        <button type="button" onclick="navigateTo('home')"
+                                class="inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white font-bold px-6 py-3 rounded-full border border-white/25 transition cursor-pointer">
+                            الرئيسية
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="py-12 sm:py-16 bg-athar-bgLight min-h-[60vh]">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- بطاقات الأقسام فقط (بأسلوب عصري يحافظ على هوية أثر) -->
+                    <div id="store-departments-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- الصفحة 3: صفحة قسم مستقل داخل المتجر (مع شريط بحث سريع + سلة + تفاصيل) -->
+        <!-- ========================================================================= -->
+        <div id="page-category" class="page-view hidden">
+            <section class="bg-athar-navy text-white py-10 sm:py-14">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="text-right space-y-1.5">
+                        <button type="button" onclick="navigateTo('store')"
+                                class="inline-flex items-center gap-1.5 text-cyan-300 hover:text-white text-sm font-bold mb-1 cursor-pointer">
+                            <span>← العودة لأقسام المتجر</span>
+                        </button>
+                        <h1 id="category-page-title" class="text-3xl sm:text-4xl font-black">القسم</h1>
+                        <p id="category-page-desc" class="text-cyan-100/90 font-semibold text-sm sm:text-base"></p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="openCartDrawer()" aria-label="السلة"
+                                class="icon-btn-pulse inline-flex items-center gap-2 bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-5 py-3 rounded-full shadow-md cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/>
+                            </svg>
+                            <span id="category-cart-count" class="bg-white text-athar-navy text-xs font-black px-2 py-0.5 rounded-full">0</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="py-12 sm:py-16 bg-athar-bgLight min-h-[60vh]">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-right">
+                    <!-- بحث سريع داخل القسم بأسلوب التطبيقات -->
+                    <div class="mb-8 max-w-md">
+                        <div class="relative">
+                            <input type="text" id="category-search-input" oninput="renderCategoryProducts()" placeholder="ابحث داخل القسم..."
+                                   class="w-full bg-white text-athar-navy placeholder-slate-400 font-semibold rounded-2xl pr-11 pl-4 py-3 border border-slate-200 focus:outline-none focus:border-athar-teal shadow-sm">
+                            <svg class="w-5 h-5 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div id="category-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                    <p id="category-empty" class="hidden text-slate-600 text-lg font-semibold py-8">
+                        لا توجد منتجات مطابقة في هذا القسم حالياً.
+                    </p>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- الصفحة 4: صفحة معرض الأعمال المستقلة                                       -->
+        <!-- ========================================================================= -->
+        <div id="page-portfolio" class="page-view hidden">
+            <section class="bg-athar-navy text-white py-12 sm:py-16">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="text-right space-y-2">
+                        <p class="text-cyan-300 text-sm font-bold">مشاريع أثر المنفذة</p>
+                        <h1 class="text-3xl sm:text-5xl font-black">معرض الأعمال</h1>
+                        <p class="text-cyan-100/90 font-semibold max-w-2xl">
+                            نماذج من أعمالنا في الطباعة، اللوحات الإعلانية، المناسبات، الديكورات الحديثة، والحدادة الإفرنجية.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <button type="button" onclick="navigateTo('store')"
+                                class="inline-flex items-center justify-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition cursor-pointer">
+                            المتجر
+                        </button>
+                        <button type="button" onclick="navigateTo('home')"
+                                class="inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white font-bold px-6 py-3 rounded-full border border-white/25 transition cursor-pointer">
+                            الرئيسية
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="py-12 sm:py-16 bg-athar-bgLight min-h-[60vh]">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-right">
+                    <div id="portfolio-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                    <p id="portfolio-empty" class="text-slate-600 text-lg font-semibold py-6">
+                        ستظهر صور أعمالنا هنا قريباً.
+                    </p>
+                </div>
+            </section>
         </div>
     </main>
 
+    <!-- ======================== الفوتر المشترك ======================== -->
+    <footer class="bg-athar-navy text-white py-8">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+            <span class="text-lg sm:text-xl font-black tracking-wide">أثر | ATHAR</span>
+            <div class="logo-wrapper flex items-center select-none" data-variant="footer">
+                <img src="photo.jpg" alt="أثر | ATHAR" class="athar-logo-img h-14 w-auto object-contain rounded-lg" onerror="handleLogoError(this)">
+            </div>
+        </div>
+    </footer>
+
+    <!-- ======================== نافذة تفاصيل المنتج (بأسلوب الصورة المرجعية) ======================== -->
+    <div id="product-modal-backdrop" onclick="closeProductModal()" class="fixed inset-0 bg-slate-950/65 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-100">
+            <div class="relative aspect-[4/3] bg-slate-100">
+                <img id="modal-product-img" src="photo.jpg" alt="" class="w-full h-full object-cover">
+                <button type="button" onclick="closeProductModal()" class="absolute top-4 left-4 w-10 h-10 rounded-full bg-athar-navy/85 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+            <div class="p-6 text-right space-y-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span id="modal-product-cat" class="inline-block text-xs font-bold text-athar-teal bg-cyan-50 px-3 py-1 rounded-full mb-2"></span>
+                        <h3 id="modal-product-title" class="text-2xl font-black text-athar-navy"></h3>
+                    </div>
+                    <span id="modal-product-price" class="text-xl font-black text-athar-teal shrink-0" dir="ltr"></span>
+                </div>
+                <p id="modal-product-desc" class="text-slate-600 text-sm sm:text-base leading-relaxed"></p>
+                <button id="modal-add-cart-btn" type="button"
+                        class="w-full bg-athar-navy hover:bg-athar-teal text-white font-extrabold py-3.5 rounded-full shadow-lg transition cursor-pointer">
+                    أضف إلى السلة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== درج سلة الشراء والدفع (شام كاش) ======================== -->
+    <div id="cart-backdrop" onclick="closeCartDrawer()" class="fixed inset-0 bg-slate-950/60 z-40 hidden"></div>
+    <aside id="cart-drawer" class="fixed top-0 left-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform -translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="bg-athar-navy text-white px-5 py-4 flex items-center justify-between">
+            <h3 class="text-xl font-black">سلة الشراء</h3>
+            <button type="button" onclick="closeCartDrawer()" class="text-white/80 hover:text-white text-2xl font-bold cursor-pointer">✕</button>
+        </div>
+
+        <div id="cart-items-list" class="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-4"></div>
+
+        <div class="border-t border-slate-200 p-5 bg-slate-50 space-y-4">
+            <div class="flex items-center justify-between text-lg font-black text-athar-navy">
+                <span>الإجمالي</span>
+                <span id="cart-total-price" dir="ltr">0</span>
+            </div>
+
+            <!-- بيانات شام كاش -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 text-right">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-athar-navy text-sm">الدفع عبر شام كاش (ShamCash)</span>
+                    <button type="button" onclick="copyShamCashCode()" class="text-xs font-bold bg-athar-teal text-white px-3 py-1 rounded-full hover:bg-athar-tealLight transition cursor-pointer">
+                        نسخ الكود
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <img id="shamcash-qr-img" src="1000323837.jpg" alt="QR شام كاش" class="w-24 h-24 object-contain rounded-xl border border-slate-200 bg-white shrink-0">
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <p class="text-xs text-slate-500 font-semibold">كود الحساب / الاستلام:</p>
+                        <p id="shamcash-code-text" class="text-xs font-extrabold text-athar-navy break-all select-all" dir="ltr">
+                            25e9aa3abdde974fa23ae61538c50f52
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <form id="checkout-form" class="space-y-3">
+                <input type="text" id="buyer-name" required placeholder="اسمك الكامل"
+                       class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-athar-teal">
+                <input type="text" id="buyer-phone" placeholder="رقم هاتفك (اختياري)"
+                       class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-athar-teal">
+                <input type="text" id="shamcash-tx-ref" placeholder="رقم عملية / مرجع تحويل شام كاش (اختياري)"
+                       class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-athar-teal">
+                <button type="submit"
+                        class="w-full bg-athar-teal hover:bg-athar-tealLight text-white font-extrabold py-3 rounded-full shadow-lg transition cursor-pointer">
+                    إتمام الطلب وإرسال إلى واتساب
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- إشعار بسيط -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-athar-navy text-white px-6 py-3 rounded-full shadow-2xl border border-cyan-400/40 font-bold text-sm"></div>
+
+    <!-- ======================== قاعدة البيانات والبرمجة ======================== -->
     <script>
-        function toggleHeaderMenu(event) {
-            if (event) event.stopPropagation();
-            const btn = document.getElementById('mobile-menu-btn');
-            const menu = document.getElementById('mobile-dropdown-menu');
-            if (!btn || !menu) return;
-            const isOpen = menu.classList.toggle('is-open');
-            btn.setAttribute('aria-expanded', String(isOpen));
-        }
+        const STORAGE_KEY = 'athar_website_data_simple';
+        const LOGO_STORAGE_KEY = 'athar_logo';
+        const CART_STORAGE_KEY = 'athar_store_cart_v1';
+        const FAV_STORAGE_KEY = 'athar_store_favs_v1';
 
-        function closeHeaderMenu() {
-            const btn = document.getElementById('mobile-menu-btn');
-            const menu = document.getElementById('mobile-dropdown-menu');
-            if (!btn || !menu) return;
-            menu.classList.remove('is-open');
-            btn.setAttribute('aria-expanded', 'false');
-        }
-
-        document.addEventListener('click', (e) => {
-            const container = document.getElementById('mobile-menu-container');
-            if (container && !container.contains(e.target)) {
-                closeHeaderMenu();
+        const STORE_DEPARTMENTS = [
+            {
+                id: 'printing',
+                title: 'الطباعة',
+                desc: 'كروت شخصية، بروشورات، فلايرات، ستيكرات وكل المطبوعات.',
+                icon: '🖨️'
+            },
+            {
+                id: 'boards',
+                title: 'لوحات',
+                desc: 'لوحات واجهات، أكريليك، بنرات وإعلانات خارجية.',
+                icon: '🪧'
+            },
+            {
+                id: 'occasions',
+                title: 'مناسبات',
+                desc: 'ستاندات ترحيب، دعوات، وتجهيزات حفلات وافتتاحات.',
+                icon: '🎉'
+            },
+            {
+                id: 'decor',
+                title: 'ديكورات',
+                desc: 'لوحات جدارية وتصاميم ديكور عصرية للمنازل والمكاتب.',
+                icon: '🖼️'
             }
+        ];
+
+        // قاعدة البيانات المدمجة داخل الكود: عدّل المنتجات والصور والأسعار هنا مباشرة
+        const STORE_DB = {
+            currency: 'ل.س',
+            shamCash: {
+                code: '25e9aa3abdde974fa23ae61538c50f52',
+                qrImage: '1000323837.jpg'
+            },
+            products: [
+                {
+                    id: 'print-cards-100',
+                    category: 'printing',
+                    title: 'كروت شخصية (100 بطاقة)',
+                    desc: 'طباعة وجهين بجودة عالية مع سلوفان مطفي أو لامع.',
+                    price: 150000,
+                    image: 'photo.jpg'
+                },
+                {
+                    id: 'print-stickers-a4',
+                    category: 'printing',
+                    title: 'ملصقات ستيكر (شيت)',
+                    desc: 'مناسبة للمنتجات والعبوات وقابلة للقص حسب الشكل.',
+                    price: 90000,
+                    image: 'photo.jpg'
+                },
+                {
+                    id: 'board-acrylic-shop',
+                    category: 'boards',
+                    title: 'لوحة واجهة أكريليك',
+                    desc: 'لوحة أنيقة للمحلات والمكاتب بتشطيب متقن.',
+                    price: 850000,
+                    image: 'photo.jpg'
+                },
+                {
+                    id: 'occasion-welcome-stand',
+                    category: 'occasions',
+                    title: 'ستاند ترحيب مناسبات',
+                    desc: 'تصميم وطباعة مخصصة لحفلات الاستقبال والافتتاح.',
+                    price: 320000,
+                    image: 'photo.jpg'
+                },
+                {
+                    id: 'decor-wall-panel',
+                    category: 'decor',
+                    title: 'لوحة جدارية حديثة',
+                    desc: 'قطعة ديكور عصرية للمنازل والمكاتب جاهزة للتركيب.',
+                    price: 450000,
+                    image: 'photo.jpg'
+                }
+            ]
+        };
+
+        // قاعدة بيانات معرض الأعمال
+        const PORTFOLIO_DB = [];
+
+        const defaultData = {
+            heroTitle: 'أثر، نطبع فكرتك لتبقى',
+            heroSubtitle: 'طباعة وإعلان بجودة تترك أثراً.',
+            aboutText: 'في أثر نجمع الطباعة والدعاية والإعلان والديكورات الحديثة والحدادة الإفرنجية تحت سقف واحد، لنقدّم لك عملاً متكاملاً من الفكرة حتى التسليم. خبرة تتجاوز خمس سنوات في جميع هذه المجالات، وعناية بالتفاصيل وجودة تدوم، لأن عملنا يحمل اسمنا.',
+            address: 'إدلب - معرة النعمان - طلعة عمر الكامل، جانب جامع الهبوبي',
+            phone: '+963998041690',
+            mapUrl: 'https://maps.app.goo.gl/eryVzYArjZ1QXtzt6',
+            services: [
+                { title: 'الطباعة', desc: 'كروت شخصية، بروشورات، فلايرات، ستيكرات وكل المطبوعات.' },
+                { title: 'الدعاية والإعلان', desc: 'لوحات وبنرات وهوية إعلانية تبرز محلك ومنتجك.' },
+                { title: 'الديكورات الحديثة', desc: 'تصاميم وتنفيذ ديكورات عصرية للمحلات والمكاتب.' },
+                { title: 'الحدادة الإفرنجية', desc: 'أعمال حديد مشغولة بدقة وأناقة تناسب الواجهات والمنازل.' }
+            ],
+            portfolio: PORTFOLIO_DB,
+            clients: []
+        };
+
+        let appData = {
+            ...defaultData,
+            services: defaultData.services.map(s => ({ ...s })),
+            portfolio: [...PORTFOLIO_DB],
+            clients: []
+        };
+
+        let activeCategoryId = 'printing';
+        let cart = [];
+        let favorites = [];
+
+        // ======================== حركات GSAP الاحترافية ========================
+        function initMotion() {
+            if (!window.gsap) return;
+            if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+            gsap.from('.hero-stagger', {
+                y: 22,
+                opacity: 0,
+                duration: 0.75,
+                stagger: 0.12,
+                ease: 'power3.out',
+                clearProps: 'transform'
+            });
+
+            gsap.from('.hero-card-group', {
+                scale: 0.92,
+                opacity: 0,
+                duration: 0.85,
+                delay: 0.18,
+                ease: 'power3.out',
+                clearProps: 'transform'
+            });
+        }
+
+        function animatePageEnter(pageId) {
+            const el = document.getElementById(pageId);
+            if (!el || !window.gsap) return;
+            gsap.fromTo(el, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.38, ease: 'power2.out', clearProps: 'transform' });
+            const cards = el.querySelectorAll('.app-card');
+            if (cards.length) {
+                gsap.fromTo(cards, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.06, ease: 'power2.out', clearProps: 'transform' });
+            }
+        }
+
+        // ======================== التنقل بين الصفحات المستقلة ========================
+        function navigateTo(pageName, categoryId = null) {
+            const pages = ['home', 'store', 'category', 'portfolio'];
+            const target = pages.includes(pageName) ? pageName : 'home';
+
+            if (target === 'category' && categoryId) {
+                activeCategoryId = categoryId;
+                renderCategoryPage();
+            }
+
+            pages.forEach(p => {
+                const el = document.getElementById(`page-${p}`);
+                if (el) el.classList.toggle('hidden', p !== target);
+            });
+
+            document.querySelectorAll('.nav-item').forEach(link => {
+                const nav = link.getAttribute('data-nav');
+                const isActive = nav === target || (target === 'category' && nav === 'store');
+                link.classList.toggle('nav-link-active', isActive);
+            });
+
+            window.location.hash = target === 'category' ? `store/${activeCategoryId}` : target;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            animatePageEnter(`page-${target}`);
+        }
+
+        window.openCategoryPage = function (categoryId) {
+            const exists = STORE_DEPARTMENTS.some(d => d.id === categoryId);
+            navigateTo('category', exists ? categoryId : 'printing');
+        };
+
+        function navigateToSection(sectionId) {
+            const homeEl = document.getElementById('page-home');
+            const wasHidden = homeEl.classList.contains('hidden');
+            if (wasHidden) navigateTo('home');
+            setTimeout(() => {
+                const targetEl = document.getElementById(sectionId);
+                if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
+            }, wasHidden ? 80 : 0);
+        }
+
+        function syncPageFromHash() {
+            const hash = (window.location.hash || '').replace('#', '');
+            if (hash.startsWith('store/')) {
+                const cat = hash.split('/')[1];
+                navigateTo('category', cat);
+            } else if (hash === 'store' || hash === 'portfolio') {
+                navigateTo(hash);
+            } else if (['about', 'services', 'order', 'location', 'clients'].includes(hash)) {
+                navigateTo('home');
+                setTimeout(() => {
+                    const el = document.getElementById(hash);
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }, 80);
+            } else {
+                navigateTo('home');
+            }
+        }
+
+        window.addEventListener('hashchange', syncPageFromHash);
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function isSafeImageSrc(src) {
+            if (typeof src !== 'string') return false;
+            const trimmed = src.trim();
+            return (
+                /^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,/i.test(trimmed) ||
+                /^(https?:\/\/|\/|\.\.?\/)?[a-zA-Z0-9._/-]+\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(trimmed)
+            );
+        }
+
+        function formatPrice(amount) {
+            const num = Number(amount) || 0;
+            return `${num.toLocaleString('en-US')} ${STORE_DB.currency}`;
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            if (window.gsap) gsap.fromTo(el, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25 });
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appData = {
+                        ...defaultData,
+                        ...parsed,
+                        services: Array.isArray(parsed.services) && parsed.services.length
+                            ? parsed.services.map(s => ({
+                                title: typeof s?.title === 'string' ? s.title : '',
+                                desc: typeof s?.desc === 'string' ? s.desc : ''
+                            }))
+                            : defaultData.services.map(s => ({ ...s })),
+                        portfolio: Array.isArray(parsed.portfolio) && parsed.portfolio.length ? parsed.portfolio : [...PORTFOLIO_DB],
+                        clients: Array.isArray(parsed.clients) ? parsed.clients : []
+                    };
+                }
+            } catch (e) {}
+        }
+
+        function loadCart() {
+            try {
+                const raw = localStorage.getItem(CART_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                cart = Array.isArray(parsed) ? parsed.filter(i => i && typeof i.id === 'string' && Number(i.qty) > 0) : [];
+            } catch (e) { cart = []; }
+        }
+
+        function saveCart() {
+            try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)); } catch (e) {}
+        }
+
+        function loadFavorites() {
+            try {
+                const raw = localStorage.getItem(FAV_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                favorites = Array.isArray(parsed) ? parsed : [];
+            } catch (e) { favorites = []; }
+        }
+
+        function saveFavorites() {
+            try { localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(favorites)); } catch (e) {}
+        }
+
+        function getCleanPhone(phone) {
+            return (phone || '+963998041690').replace(/[^\d]/g, '');
+        }
+
+        function readFileAsDataURL(file, cb) {
+            const reader = new FileReader();
+            reader.onload = (e) => cb(e.target.result);
+            reader.onerror = () => showToast('تعذر قراءة الملف.');
+            reader.readAsDataURL(file);
+        }
+
+        function applyLogoSrc(src) {
+            const safeSrc = isSafeImageSrc(src) ? src.trim() : 'photo.jpg';
+            document.querySelectorAll('.logo-wrapper').forEach(wrapper => {
+                const variant = wrapper.getAttribute('data-variant');
+                const cls = variant === 'hero'
+                    ? 'athar-logo-img w-full h-full object-contain rounded-2xl'
+                    : 'athar-logo-img h-14 w-auto object-contain rounded-lg';
+
+                let img = wrapper.querySelector('img.athar-logo-img');
+                if (!img) {
+                    wrapper.innerHTML = '';
+                    img = document.createElement('img');
+                    img.alt = 'أثر | ATHAR';
+                    img.onerror = function () { handleLogoError(this); };
+                    wrapper.appendChild(img);
+                }
+                img.className = cls;
+                if (img.getAttribute('src') !== safeSrc) img.src = safeSrc;
+            });
+        }
+
+        window.handleLogoError = function (imgEl) {
+            const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY);
+            const currentSrc = imgEl.getAttribute('src') || '';
+            if (savedLogo && isSafeImageSrc(savedLogo) && currentSrc !== savedLogo.trim()) {
+                imgEl.src = savedLogo.trim();
+                return;
+            }
+            if (currentSrc !== 'photo.jpg' && !savedLogo) {
+                imgEl.src = 'photo.jpg';
+                return;
+            }
+
+            const wrapper = imgEl.closest('.logo-wrapper');
+            if (!wrapper) return;
+            const variant = wrapper.getAttribute('data-variant');
+            const sizeCls = variant === 'hero' ? 'px-5 py-3 text-sm sm:text-base' : 'px-3 py-1.5 text-xs';
+
+            wrapper.innerHTML = '';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `bg-athar-teal/90 hover:bg-athar-tealLight text-white font-bold rounded-xl border border-white/25 transition cursor-pointer ${sizeCls}`;
+            btn.textContent = 'رفع الشعار';
+            btn.addEventListener('click', triggerQuickLogoUpload);
+            wrapper.appendChild(btn);
+        };
+
+        window.triggerQuickLogoUpload = function () {
+            document.getElementById('quick-logo-input').click();
+        };
+
+        document.getElementById('quick-logo-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            readFileAsDataURL(file, (dataUrl) => {
+                if (!isSafeImageSrc(dataUrl)) { showToast('صيغة الصورة غير مدعومة.'); return; }
+                try {
+                    localStorage.setItem(LOGO_STORAGE_KEY, dataUrl);
+                    applyLogoSrc(dataUrl);
+                    showToast('تم حفظ الشعار وتحديثه في الموقع!');
+                } catch (err) { showToast('حجم الصورة كبير جداً.'); }
+            });
+            e.target.value = '';
         });
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeHeaderMenu();
+        // ======================== عرض بوابة الأقسام فقط ========================
+        function renderStoreDepartments() {
+            const grid = document.getElementById('store-departments-grid');
+            grid.innerHTML = STORE_DEPARTMENTS.map(dept => {
+                const count = STORE_DB.products.filter(p => p.category === dept.id).length;
+                return `
+                    <button type="button" onclick="openCategoryPage('${escapeHTML(dept.id)}')"
+                            class="app-card p-6 text-right flex flex-col justify-between gap-5 cursor-pointer group">
+                        <div class="flex items-center justify-between">
+                            <span class="w-14 h-14 rounded-2xl bg-athar-navy text-white text-2xl flex items-center justify-center shadow-md group-hover:bg-athar-teal transition">
+                                ${escapeHTML(dept.icon)}
+                            </span>
+                            <span class="text-xs font-extrabold text-athar-teal bg-cyan-50 px-3 py-1 rounded-full">
+                                ${count} منتجات
+                            </span>
+                        </div>
+                        <div class="space-y-1.5">
+                            <h2 class="text-2xl font-black text-athar-navy group-hover:text-athar-teal transition">${escapeHTML(dept.title)}</h2>
+                            <p class="text-slate-600 text-sm leading-relaxed">${escapeHTML(dept.desc)}</p>
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-sm font-extrabold text-athar-navy">
+                            <span>دخول القسم</span>
+                            <span class="text-athar-teal group-hover:-translate-x-1 transition-transform">←</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // ======================== صفحة القسم المستقلة ========================
+        function renderCategoryPage() {
+            const dept = STORE_DEPARTMENTS.find(d => d.id === activeCategoryId) || STORE_DEPARTMENTS[0];
+            document.getElementById('category-page-title').textContent = dept.title;
+            document.getElementById('category-page-desc').textContent = dept.desc;
+            const searchInput = document.getElementById('category-search-input');
+            if (searchInput) searchInput.value = '';
+            renderCategoryProducts();
+        }
+
+        window.renderCategoryProducts = function () {
+            const q = (document.getElementById('category-search-input')?.value || '').trim().toLowerCase();
+            const grid = document.getElementById('category-products-grid');
+            const empty = document.getElementById('category-empty');
+
+            const items = STORE_DB.products.filter(p =>
+                p.category === activeCategoryId &&
+                (!q || p.title.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q))
+            );
+
+            if (items.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            grid.innerHTML = items.map(item => {
+                const imgSrc = isSafeImageSrc(item.image) ? item.image.trim() : 'photo.jpg';
+                const isFav = favorites.includes(item.id);
+                return `
+                    <div class="app-card overflow-hidden flex flex-col">
+                        <div class="relative aspect-square bg-slate-100 overflow-hidden cursor-pointer" onclick="openProductModal('${escapeHTML(item.id)}')">
+                            <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                            <button type="button" onclick="event.stopPropagation(); toggleFavorite('${escapeHTML(item.id)}')"
+                                    aria-label="مفضلة"
+                                    class="fav-btn ${isFav ? 'active' : ''} absolute top-3 left-3 w-10 h-10 rounded-full bg-white/90 shadow-md flex items-center justify-center cursor-pointer">
+                                <svg class="w-5 h-5 text-athar-navy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col justify-between space-y-4 text-right">
+                            <div class="space-y-1 cursor-pointer" onclick="openProductModal('${escapeHTML(item.id)}')">
+                                <h3 class="text-lg font-black text-athar-navy">${escapeHTML(item.title)}</h3>
+                                <p class="text-slate-600 text-sm leading-relaxed">${escapeHTML(item.desc || '')}</p>
+                            </div>
+                            <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                                <span class="text-base font-black text-athar-navy" dir="ltr">${escapeHTML(formatPrice(item.price))}</span>
+                                <button type="button" onclick="addToCart('${escapeHTML(item.id)}')"
+                                        class="bg-athar-teal hover:bg-athar-tealLight text-white text-sm font-extrabold px-4 py-2 rounded-full transition cursor-pointer">
+                                    أضف للسلة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.toggleFavorite = function (productId) {
+            if (favorites.includes(productId)) {
+                favorites = favorites.filter(id => id !== productId);
+            } else {
+                favorites.push(productId);
+            }
+            saveFavorites();
+            renderCategoryProducts();
+        };
+
+        window.openProductModal = function (productId) {
+            const product = STORE_DB.products.find(p => p.id === productId);
+            if (!product) return;
+            const dept = STORE_DEPARTMENTS.find(d => d.id === product.category);
+            document.getElementById('modal-product-img').src = isSafeImageSrc(product.image) ? product.image.trim() : 'photo.jpg';
+            document.getElementById('modal-product-cat').textContent = dept ? dept.title : '';
+            document.getElementById('modal-product-title').textContent = product.title;
+            document.getElementById('modal-product-price').textContent = formatPrice(product.price);
+            document.getElementById('modal-product-desc').textContent = product.desc || '';
+            const btn = document.getElementById('modal-add-cart-btn');
+            btn.onclick = () => {
+                addToCart(product.id);
+                closeProductModal();
+            };
+            document.getElementById('product-modal-backdrop').classList.remove('hidden');
+        };
+
+        window.closeProductModal = function () {
+            document.getElementById('product-modal-backdrop').classList.add('hidden');
+        };
+
+        // ======================== السلة والدفع عبر شام كاش ========================
+        window.addToCart = function (productId) {
+            const product = STORE_DB.products.find(p => p.id === productId);
+            if (!product) return;
+            const existing = cart.find(c => c.id === productId);
+            if (existing) existing.qty += 1;
+            else cart.push({ id: product.id, qty: 1 });
+            saveCart();
+            renderCart();
+            if (window.gsap) gsap.fromTo('#cart-count-badge', { scale: 1.45 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' });
+            showToast(`تمت إضافة "${product.title}" إلى السلة.`);
+        };
+
+        window.updateCartQty = function (productId, delta) {
+            const idx = cart.findIndex(c => c.id === productId);
+            if (idx === -1) return;
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) cart.splice(idx, 1);
+            saveCart();
+            renderCart();
+        };
+
+        window.removeFromCart = function (productId) {
+            cart = cart.filter(c => c.id !== productId);
+            saveCart();
+            renderCart();
+        };
+
+        function renderCart() {
+            const totalQty = cart.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+            ['cart-count-badge', 'store-cart-count', 'category-cart-count'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = totalQty;
+            });
+
+            const list = document.getElementById('cart-items-list');
+            const totalEl = document.getElementById('cart-total-price');
+
+            if (cart.length === 0) {
+                list.innerHTML = '<p class="text-slate-500 font-semibold text-center py-10">سلة الشراء فارغة حالياً.</p>';
+                totalEl.textContent = formatPrice(0);
+                return;
+            }
+
+            let totalPrice = 0;
+            list.innerHTML = cart.map(entry => {
+                const product = STORE_DB.products.find(p => p.id === entry.id);
+                if (!product) return '';
+                const lineTotal = (Number(product.price) || 0) * entry.qty;
+                totalPrice += lineTotal;
+                const imgSrc = isSafeImageSrc(product.image) ? product.image.trim() : 'photo.jpg';
+
+                return `
+                    <div class="flex items-center gap-3 bg-slate-50 rounded-2xl p-3 border border-slate-200 text-right">
+                        <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(product.title)}" class="w-16 h-16 rounded-xl object-cover bg-white shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-extrabold text-athar-navy text-sm truncate">${escapeHTML(product.title)}</h4>
+                            <p class="text-xs text-slate-500 font-bold" dir="ltr">${escapeHTML(formatPrice(lineTotal))}</p>
+                            <div class="flex items-center gap-2 mt-2">
+                                <button type="button" onclick="updateCartQty('${escapeHTML(product.id)}', 1)" class="w-7 h-7 rounded-full bg-athar-navy text-white font-bold text-sm cursor-pointer">+</button>
+                                <span class="text-sm font-black px-1">${entry.qty}</span>
+                                <button type="button" onclick="updateCartQty('${escapeHTML(product.id)}', -1)" class="w-7 h-7 rounded-full bg-slate-200 text-athar-navy font-bold text-sm cursor-pointer">-</button>
+                                <button type="button" onclick="removeFromCart('${escapeHTML(product.id)}')" class="mr-auto text-xs font-bold text-red-600 hover:underline cursor-pointer">حذف</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalEl.textContent = formatPrice(totalPrice);
+        }
+
+        window.openCartDrawer = function () {
+            document.getElementById('cart-backdrop').classList.remove('hidden');
+            document.getElementById('cart-drawer').classList.remove('-translate-x-full');
+        };
+
+        window.closeCartDrawer = function () {
+            document.getElementById('cart-backdrop').classList.add('hidden');
+            document.getElementById('cart-drawer').classList.add('-translate-x-full');
+        };
+
+        window.copyShamCashCode = function () {
+            const code = STORE_DB.shamCash.code;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(() => showToast('تم نسخ كود شام كاش!')).catch(() => showToast('تعذر النسخ تلقائياً.'));
+            } else {
+                showToast('كود شام كاش: ' + code);
+            }
+        };
+
+        document.getElementById('checkout-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (cart.length === 0) { showToast('أضف منتجات إلى السلة أولاً.'); return; }
+
+            const buyerName = document.getElementById('buyer-name').value.trim();
+            const buyerPhone = document.getElementById('buyer-phone').value.trim();
+            const txRef = document.getElementById('shamcash-tx-ref').value.trim();
+            const cleanPhone = getCleanPhone(appData.phone);
+
+            let totalPrice = 0;
+            let itemsLines = '';
+            cart.forEach(entry => {
+                const product = STORE_DB.products.find(p => p.id === entry.id);
+                if (!product) return;
+                const lineTotal = (Number(product.price) || 0) * entry.qty;
+                totalPrice += lineTotal;
+                itemsLines += `• ${product.title} × ${entry.qty} (${formatPrice(lineTotal)})\n`;
+            });
+
+            let msg = 'مرحباً مطبعة أثر | ATHAR،\nطلب جديد من المتجر:\n';
+            msg += `• الاسم: ${buyerName}\n`;
+            if (buyerPhone) msg += `• الهاتف: ${buyerPhone}\n`;
+            msg += `• المنتجات:\n${itemsLines}`;
+            msg += `• الإجمالي: ${formatPrice(totalPrice)}\n`;
+            msg += `• طريقة الدفع: شام كاش (ShamCash)\n`;
+            msg += `• كود الحساب: ${STORE_DB.shamCash.code}\n`;
+            if (txRef) msg += `• رقم مرجع التحويل: ${txRef}\n`;
+
+            window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+            showToast('جاري تحويلك إلى واتساب لتأكيد الطلب...');
         });
+
+        function renderWebsite() {
+            const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY);
+            applyLogoSrc(savedLogo || 'photo.jpg');
+
+            document.getElementById('display-hero-title').textContent = appData.heroTitle;
+            document.getElementById('display-hero-subtitle').textContent = appData.heroSubtitle;
+            document.getElementById('display-about-text').textContent = appData.aboutText;
+            document.getElementById('address-text').textContent = appData.address;
+            document.getElementById('display-phone').textContent = appData.phone;
+
+            document.getElementById('shamcash-code-text').textContent = STORE_DB.shamCash.code;
+            if (isSafeImageSrc(STORE_DB.shamCash.qrImage)) {
+                document.getElementById('shamcash-qr-img').src = STORE_DB.shamCash.qrImage.trim();
+            }
+
+            const cleanPhone = getCleanPhone(appData.phone);
+            document.getElementById('hero-whatsapp-btn').href = `https://wa.me/${cleanPhone}`;
+            document.getElementById('location-wa-btn').href = `https://wa.me/${cleanPhone}`;
+            document.getElementById('location-call-btn').href = `tel:${appData.phone}`;
+
+            const mapUrl = (appData.mapUrl || '').trim();
+            const safeMapUrl = /^https?:\/\//i.test(mapUrl) ? mapUrl : 'https://maps.app.goo.gl/eryVzYArjZ1QXtzt6';
+            document.getElementById('location-map-btn').href = safeMapUrl;
+
+            renderServices();
+            renderStoreDepartments();
+            renderCategoryPage();
+            renderPortfolio();
+            renderClients();
+            renderCart();
+        }
+
+        function renderServices() {
+            const grid = document.getElementById('services-grid');
+            grid.innerHTML = appData.services.map(s => `
+                <div class="app-card border-t-4 border-t-athar-teal p-6 text-right">
+                    <h3 class="text-xl font-extrabold text-athar-navy mb-2">${escapeHTML(s.title)}</h3>
+                    <p class="text-slate-600 leading-relaxed text-sm sm:text-base">${escapeHTML(s.desc)}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderPortfolio() {
+            const grid = document.getElementById('portfolio-grid');
+            const empty = document.getElementById('portfolio-empty');
+            const validItems = (appData.portfolio || []).filter(item => item && isSafeImageSrc(item.image));
+
+            if (validItems.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            grid.innerHTML = validItems.map(item => `
+                <div class="app-card overflow-hidden">
+                    <div class="aspect-square overflow-hidden bg-slate-100">
+                        <img src="${escapeHTML(item.image.trim())}" alt="${escapeHTML(item.title || 'عمل أثر')}" class="w-full h-full object-cover">
+                    </div>
+                    ${item.title ? `<div class="p-3 text-right font-bold text-athar-navy text-sm">${escapeHTML(item.title)}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderClients() {
+            const grid = document.getElementById('clients-grid');
+            const empty = document.getElementById('clients-empty');
+            const validItems = (appData.clients || []).filter(item => item && isSafeImageSrc(item.image));
+
+            if (validItems.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            grid.innerHTML = validItems.map(item => `
+                <div class="app-card p-4 flex items-center justify-center aspect-square">
+                    <img src="${escapeHTML(item.image.trim())}" alt="شعار عميل" class="max-w-full max-h-full object-contain">
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('order-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('order-name').value.trim();
+            const service = document.getElementById('order-service').value;
+            const quantity = document.getElementById('order-quantity').value.trim();
+            const details = document.getElementById('order-details').value.trim();
+            const cleanPhone = getCleanPhone(appData.phone);
+
+            let msg = 'مرحباً مطبعة أثر | ATHAR،\nلدي طلب جديد:\n';
+            msg += `• الاسم: ${name}\n`;
+            msg += `• الخدمة: ${service}\n`;
+            if (quantity) msg += `• الكمية أو المقاس: ${quantity}\n`;
+            if (details) msg += `• تفاصيل الطلب: ${details}\n`;
+
+            window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+            showToast('جاري فتح واتساب لإرسال طلبك...');
+        });
+
+        loadData();
+        loadCart();
+        loadFavorites();
+        renderWebsite();
+        syncPageFromHash();
+        initMotion();
     </script>
 </body>
 </html>
