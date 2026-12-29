@@ -86,6 +86,11 @@
         }
     </script>
 
+    <!-- GSAP + Lottie (للحركات الاحترافية والانيميشن) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+
     <style>
         body {
             font-family: 'Cairo', sans-serif;
@@ -96,15 +101,28 @@
         .blob-shape {
             border-radius: 56% 44% 52% 48% / 48% 58% 42% 52%;
             background: linear-gradient(135deg, #0d7a94 0%, #0b2545 100%);
+            animation: blobMorph 7s ease-in-out infinite;
+        }
+        @keyframes blobMorph {
+            0%, 100% { border-radius: 56% 44% 52% 48% / 48% 58% 42% 52%; }
+            50% { border-radius: 44% 56% 42% 58% / 58% 42% 56% 44%; }
         }
         .order-gradient {
             background: linear-gradient(180deg, #0b2545 0%, #0d7a94 100%);
         }
         .card-tilt-back {
             transform: rotate(-10deg) translate(-12px, 12px);
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .card-tilt-front {
             transform: rotate(5deg);
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .hero-card-group:hover .card-tilt-back {
+            transform: rotate(-14deg) translate(-16px, 14px);
+        }
+        .hero-card-group:hover .card-tilt-front {
+            transform: rotate(1deg) scale(1.02);
         }
         .custom-scrollbar::-webkit-scrollbar {
             width: 6px;
@@ -131,12 +149,34 @@
             background-color: #67e8f9;
             border-radius: 999px;
         }
-        .page-view {
-            animation: fadeIn 0.25s ease-out;
+        .app-card {
+            background: #ffffff;
+            border-radius: 24px;
+            border: 1px solid rgba(11, 37, 69, 0.08);
+            box-shadow: 0 12px 30px -12px rgba(11, 37, 69, 0.14);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
         }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
+        .app-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 22px 42px -14px rgba(13, 122, 148, 0.25);
+            border-color: rgba(13, 122, 148, 0.35);
+        }
+        .icon-btn-pulse {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+        }
+        .icon-btn-pulse:hover {
+            transform: translateY(-2px) scale(1.04);
+        }
+        .page-view {
+            will-change: transform, opacity;
+        }
+        .fav-btn.active svg {
+            fill: #0d7a94;
+            stroke: #0d7a94;
+            transform: scale(1.12);
+        }
+        .fav-btn svg {
+            transition: transform 0.25s ease, fill 0.25s ease, stroke 0.25s ease;
         }
     </style>
 </head>
@@ -147,9 +187,9 @@
     <input type="file" id="quick-logo-input" accept="image/*" class="hidden">
 
     <!-- ======================== 1. الهيدر المشترك ======================== -->
-    <header class="bg-athar-navy text-white pt-4 pb-3 px-4 sm:px-6 lg:px-8 sticky top-0 z-30 shadow-md">
+    <header class="bg-athar-navy text-white pt-4 pb-3 px-4 sm:px-6 lg:px-8 sticky top-0 z-30 shadow-lg shadow-athar-navy/20 backdrop-blur-md bg-athar-navy/95">
         <div class="max-w-5xl mx-auto">
-            <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center justify-between gap-3">
                 <!-- الشعار يمين -->
                 <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center shrink-0">
                     <div class="logo-wrapper flex items-center" data-variant="header">
@@ -158,28 +198,39 @@
                 </a>
 
                 <!-- الروابط -->
-                <nav class="flex flex-wrap items-center justify-end gap-4 sm:gap-6 text-sm sm:text-base font-bold">
+                <nav class="flex flex-wrap items-center justify-end gap-3 sm:gap-5 text-sm sm:text-base font-bold">
                     <a href="#home" data-nav="home" onclick="navigateTo('home'); return false;" class="nav-item hover:text-cyan-300 transition">الرئيسية</a>
                     <a href="#about" data-nav="about" onclick="navigateToSection('about'); return false;" class="hover:text-cyan-300 transition">من نحن</a>
                     <a href="#services" data-nav="services" onclick="navigateToSection('services'); return false;" class="hover:text-cyan-300 transition">خدماتنا</a>
                     <a href="#store" data-nav="store" onclick="navigateTo('store'); return false;" class="nav-item hover:text-cyan-300 transition">المتجر</a>
                     <a href="#portfolio" data-nav="portfolio" onclick="navigateTo('portfolio'); return false;" class="nav-item hover:text-cyan-300 transition">معرض الأعمال</a>
                     <a href="#order" data-nav="order" onclick="navigateToSection('order'); return false;" class="hover:text-cyan-300 transition">اطلب الآن</a>
-                    <button type="button" onclick="openCartDrawer()" class="relative inline-flex items-center gap-2 bg-athar-teal hover:bg-athar-tealLight text-white px-4 py-2 rounded-full transition cursor-pointer">
-                        <span>السلة</span>
-                        <span id="cart-count-badge" class="bg-white text-athar-navy text-xs font-black px-2 py-0.5 rounded-full">0</span>
+
+                    <!-- أيقونة الموقع فقط بتصميم أنيق -->
+                    <button type="button" onclick="navigateToSection('location')" title="موقعنا" aria-label="موقعنا"
+                            class="icon-btn-pulse relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 hover:bg-athar-teal text-white border border-white/15 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-5.686-7-12a7 7 0 1114 0c0 6.314-7 12-7 12z"/>
+                            <circle cx="12" cy="9" r="2.5"/>
+                        </svg>
+                    </button>
+
+                    <!-- أيقونة السلة فقط وبجانبها الرقم -->
+                    <button type="button" onclick="openCartDrawer()" title="السلة" aria-label="السلة"
+                            class="icon-btn-pulse relative inline-flex items-center gap-1.5 bg-athar-teal hover:bg-athar-tealLight text-white pl-2.5 pr-3 py-2 rounded-full shadow-md cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/>
+                        </svg>
+                        <span id="cart-count-badge" class="bg-white text-athar-navy text-xs font-black min-w-[20px] h-5 px-1.5 rounded-full inline-flex items-center justify-center">0</span>
                     </button>
                 </nav>
-            </div>
-            <div class="mt-2 text-right">
-                <a href="#location" onclick="navigateToSection('location'); return false;" class="inline-block text-sm sm:text-base font-bold text-white/90 hover:text-cyan-300 transition">موقعنا</a>
             </div>
         </div>
     </header>
 
     <main class="flex-1">
         <!-- ========================================================================= -->
-        <!-- الصفحة 1: صفحة المعلومات الرئيسية (الرئيسية + خدماتنا + من نحن + عملاؤنا + اطلب + موقعنا) -->
+        <!-- الصفحة 1: صفحة المعلومات الرئيسية                                         -->
         <!-- ========================================================================= -->
         <div id="page-home" class="page-view">
 
@@ -188,20 +239,20 @@
                 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center lg:text-right">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                         <div class="lg:col-span-7 space-y-4">
-                            <h1 id="display-hero-title" class="text-3xl sm:text-5xl font-black leading-tight">
+                            <h1 id="display-hero-title" class="hero-stagger text-3xl sm:text-5xl font-black leading-tight">
                                 أثر، نطبع فكرتك لتبقى
                             </h1>
-                            <p id="display-hero-subtitle" class="text-lg sm:text-xl text-cyan-100/90 font-semibold">
+                            <p id="display-hero-subtitle" class="hero-stagger text-lg sm:text-xl text-cyan-100/90 font-semibold">
                                 طباعة وإعلان بجودة تترك أثراً.
                             </p>
-                            <div class="pt-4 flex flex-wrap gap-3 justify-center lg:justify-start">
+                            <div class="hero-stagger pt-4 flex flex-wrap gap-3 justify-center lg:justify-start">
                                 <a id="hero-whatsapp-btn" href="https://wa.me/963998041690" target="_blank" rel="noopener noreferrer"
                                    class="inline-flex items-center justify-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold text-base sm:text-lg px-8 py-3.5 rounded-full shadow-lg transition">
                                     اطلب عبر واتساب
                                 </a>
                                 <button type="button" onclick="navigateTo('store')"
                                         class="inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white font-bold text-base sm:text-lg px-7 py-3.5 rounded-full border border-white/25 transition cursor-pointer">
-                                    تصفح المتجر
+                                    المتجر
                                 </button>
                                 <button type="button" onclick="navigateTo('portfolio')"
                                         class="inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white font-bold text-base sm:text-lg px-7 py-3.5 rounded-full border border-white/25 transition cursor-pointer">
@@ -212,7 +263,7 @@
 
                         <!-- بطاقة الشعار المائلة -->
                         <div class="lg:col-span-5 flex justify-center pt-6 lg:pt-0">
-                            <div class="relative w-60 h-60 sm:w-72 sm:h-72 flex items-center justify-center">
+                            <div class="hero-card-group relative w-60 h-60 sm:w-72 sm:h-72 flex items-center justify-center">
                                 <div class="absolute inset-0 bg-athar-teal rounded-3xl card-tilt-back shadow-2xl"></div>
                                 <div class="relative w-full h-full bg-athar-navyCard rounded-3xl card-tilt-front shadow-2xl border border-white/10 p-3 flex items-center justify-center overflow-hidden">
                                     <div class="logo-wrapper w-full h-full flex items-center justify-center" data-variant="hero">
@@ -312,7 +363,15 @@
             <!-- موقعنا -->
             <section id="location" class="py-14 sm:py-20 bg-white">
                 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-right space-y-3">
-                    <h2 class="text-3xl sm:text-4xl font-black text-athar-navy mb-4">موقعنا</h2>
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="w-11 h-11 rounded-2xl bg-athar-navy text-cyan-300 inline-flex items-center justify-center shadow-md">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-5.686-7-12a7 7 0 1114 0c0 6.314-7 12-7 12z"/>
+                                <circle cx="12" cy="9" r="2.5"/>
+                            </svg>
+                        </span>
+                        <h2 class="text-3xl sm:text-4xl font-black text-athar-navy">موقعنا</h2>
+                    </div>
 
                     <p id="address-text" class="text-slate-700 text-lg font-semibold leading-relaxed">
                         إدلب - معرة النعمان - طلعة عمر الكامل، جانب جامع الهبوبي
@@ -325,8 +384,12 @@
 
                     <div class="pt-3 flex flex-wrap justify-start gap-3">
                         <a id="location-map-btn" href="https://maps.app.goo.gl/eryVzYArjZ1QXtzt6" target="_blank" rel="noopener noreferrer"
-                           class="inline-flex items-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition">
-                            افتح الخريطة
+                           class="inline-flex items-center gap-2 bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-5.686-7-12a7 7 0 1114 0c0 6.314-7 12-7 12z"/>
+                                <circle cx="12" cy="9" r="2.5"/>
+                            </svg>
+                            <span>افتح الخريطة</span>
                         </a>
                         <a id="location-call-btn" href="tel:+963998041690"
                            class="inline-flex items-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition">
@@ -342,27 +405,63 @@
         </div>
 
         <!-- ========================================================================= -->
-        <!-- الصفحة 2: صفحة المتجر المستقلة                                              -->
+        <!-- الصفحة 2: بوابة المتجر المستقلة (الأقسام فقط — كل قسم ينقل لصفحة مستقلة) -->
         <!-- ========================================================================= -->
         <div id="page-store" class="page-view hidden">
             <section class="bg-athar-navy text-white py-12 sm:py-16">
                 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div class="text-right space-y-2">
                         <p class="text-cyan-300 text-sm font-bold">متجر أثر الإلكتروني</p>
-                        <h1 class="text-3xl sm:text-5xl font-black">المتجر</h1>
+                        <h1 class="text-3xl sm:text-5xl font-black">أقسام المتجر</h1>
                         <p class="text-cyan-100/90 font-semibold max-w-2xl">
-                            اختر منتجاتك وأضفها للسلة، والدفع عبر شام كاش ثم تأكيد الطلب مباشرة على واتساب.
+                            اختر القسم للانتقال إلى صفحته المستقلة واستعراض المنتجات.
                         </p>
                     </div>
-                    <div class="flex flex-wrap gap-3">
-                        <button type="button" onclick="openCartDrawer()"
-                                class="inline-flex items-center justify-center gap-2 bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition cursor-pointer">
-                            <span>سلة الشراء</span>
-                            <span id="store-cart-count" class="bg-white text-athar-navy text-xs font-black px-2.5 py-0.5 rounded-full">0</span>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="openCartDrawer()" aria-label="السلة"
+                                class="icon-btn-pulse inline-flex items-center gap-2 bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-5 py-3 rounded-full shadow-md cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/>
+                            </svg>
+                            <span id="store-cart-count" class="bg-white text-athar-navy text-xs font-black px-2 py-0.5 rounded-full">0</span>
                         </button>
                         <button type="button" onclick="navigateTo('home')"
                                 class="inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white font-bold px-6 py-3 rounded-full border border-white/25 transition cursor-pointer">
-                            العودة للرئيسية
+                            الرئيسية
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="py-12 sm:py-16 bg-athar-bgLight min-h-[60vh]">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- بطاقات الأقسام فقط (بأسلوب عصري يحافظ على هوية أثر) -->
+                    <div id="store-departments-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- الصفحة 3: صفحة قسم مستقل داخل المتجر (مع شريط بحث سريع + سلة + تفاصيل) -->
+        <!-- ========================================================================= -->
+        <div id="page-category" class="page-view hidden">
+            <section class="bg-athar-navy text-white py-10 sm:py-14">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="text-right space-y-1.5">
+                        <button type="button" onclick="navigateTo('store')"
+                                class="inline-flex items-center gap-1.5 text-cyan-300 hover:text-white text-sm font-bold mb-1 cursor-pointer">
+                            <span>← العودة لأقسام المتجر</span>
+                        </button>
+                        <h1 id="category-page-title" class="text-3xl sm:text-4xl font-black">القسم</h1>
+                        <p id="category-page-desc" class="text-cyan-100/90 font-semibold text-sm sm:text-base"></p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="openCartDrawer()" aria-label="السلة"
+                                class="icon-btn-pulse inline-flex items-center gap-2 bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-5 py-3 rounded-full shadow-md cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/>
+                            </svg>
+                            <span id="category-cart-count" class="bg-white text-athar-navy text-xs font-black px-2 py-0.5 rounded-full">0</span>
                         </button>
                     </div>
                 </div>
@@ -370,20 +469,27 @@
 
             <section class="py-12 sm:py-16 bg-athar-bgLight min-h-[60vh]">
                 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-right">
-                    <!-- تبويبات الأقسام -->
-                    <div id="store-categories" class="flex flex-wrap gap-2.5 mb-8"></div>
+                    <!-- بحث سريع داخل القسم بأسلوب التطبيقات -->
+                    <div class="mb-8 max-w-md">
+                        <div class="relative">
+                            <input type="text" id="category-search-input" oninput="renderCategoryProducts()" placeholder="ابحث داخل القسم..."
+                                   class="w-full bg-white text-athar-navy placeholder-slate-400 font-semibold rounded-2xl pr-11 pl-4 py-3 border border-slate-200 focus:outline-none focus:border-athar-teal shadow-sm">
+                            <svg class="w-5 h-5 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+                            </svg>
+                        </div>
+                    </div>
 
-                    <!-- شبكة المنتجات -->
-                    <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-                    <p id="store-empty" class="hidden text-slate-600 text-lg font-semibold py-6">
-                        لا توجد منتجات منشورة في هذا القسم حالياً.
+                    <div id="category-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                    <p id="category-empty" class="hidden text-slate-600 text-lg font-semibold py-8">
+                        لا توجد منتجات مطابقة في هذا القسم حالياً.
                     </p>
                 </div>
             </section>
         </div>
 
         <!-- ========================================================================= -->
-        <!-- الصفحة 3: صفحة معرض الأعمال المستقلة                                       -->
+        <!-- الصفحة 4: صفحة معرض الأعمال المستقلة                                       -->
         <!-- ========================================================================= -->
         <div id="page-portfolio" class="page-view hidden">
             <section class="bg-athar-navy text-white py-12 sm:py-16">
@@ -398,11 +504,11 @@
                     <div class="flex flex-wrap gap-3">
                         <button type="button" onclick="navigateTo('store')"
                                 class="inline-flex items-center justify-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition cursor-pointer">
-                            تصفح المتجر
+                            المتجر
                         </button>
                         <button type="button" onclick="navigateTo('home')"
                                 class="inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white font-bold px-6 py-3 rounded-full border border-white/25 transition cursor-pointer">
-                            العودة للرئيسية
+                            الرئيسية
                         </button>
                     </div>
                 </div>
@@ -428,6 +534,30 @@
             </div>
         </div>
     </footer>
+
+    <!-- ======================== نافذة تفاصيل المنتج (بأسلوب الصورة المرجعية) ======================== -->
+    <div id="product-modal-backdrop" onclick="closeProductModal()" class="fixed inset-0 bg-slate-950/65 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-100">
+            <div class="relative aspect-[4/3] bg-slate-100">
+                <img id="modal-product-img" src="photo.jpg" alt="" class="w-full h-full object-cover">
+                <button type="button" onclick="closeProductModal()" class="absolute top-4 left-4 w-10 h-10 rounded-full bg-athar-navy/85 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+            <div class="p-6 text-right space-y-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span id="modal-product-cat" class="inline-block text-xs font-bold text-athar-teal bg-cyan-50 px-3 py-1 rounded-full mb-2"></span>
+                        <h3 id="modal-product-title" class="text-2xl font-black text-athar-navy"></h3>
+                    </div>
+                    <span id="modal-product-price" class="text-xl font-black text-athar-teal shrink-0" dir="ltr"></span>
+                </div>
+                <p id="modal-product-desc" class="text-slate-600 text-sm sm:text-base leading-relaxed"></p>
+                <button id="modal-add-cart-btn" type="button"
+                        class="w-full bg-athar-navy hover:bg-athar-teal text-white font-extrabold py-3.5 rounded-full shadow-lg transition cursor-pointer">
+                    أضف إلى السلة
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- ======================== درج سلة الشراء والدفع (شام كاش) ======================== -->
     <div id="cart-backdrop" onclick="closeCartDrawer()" class="fixed inset-0 bg-slate-950/60 z-40 hidden"></div>
@@ -488,16 +618,36 @@
         const STORAGE_KEY = 'athar_website_data_simple';
         const LOGO_STORAGE_KEY = 'athar_logo';
         const CART_STORAGE_KEY = 'athar_store_cart_v1';
+        const FAV_STORAGE_KEY = 'athar_store_favs_v1';
 
-        const STORE_CATEGORIES = [
-            { id: 'all', label: 'الكل' },
-            { id: 'printing', label: 'الطباعة' },
-            { id: 'boards', label: 'لوحات' },
-            { id: 'occasions', label: 'مناسبات' },
-            { id: 'decor', label: 'ديكورات' }
+        const STORE_DEPARTMENTS = [
+            {
+                id: 'printing',
+                title: 'الطباعة',
+                desc: 'كروت شخصية، بروشورات، فلايرات، ستيكرات وكل المطبوعات.',
+                icon: '🖨️'
+            },
+            {
+                id: 'boards',
+                title: 'لوحات',
+                desc: 'لوحات واجهات، أكريليك، بنرات وإعلانات خارجية.',
+                icon: '🪧'
+            },
+            {
+                id: 'occasions',
+                title: 'مناسبات',
+                desc: 'ستاندات ترحيب، دعوات، وتجهيزات حفلات وافتتاحات.',
+                icon: '🎉'
+            },
+            {
+                id: 'decor',
+                title: 'ديكورات',
+                desc: 'لوحات جدارية وتصاميم ديكور عصرية للمنازل والمكاتب.',
+                icon: '🖼️'
+            }
         ];
 
-        // قاعدة البيانات المدمجة داخل الكود: عدّل الأقسام والمنتجات والصور والأسعار هنا مباشرة
+        // قاعدة البيانات المدمجة داخل الكود: عدّل المنتجات والصور والأسعار هنا مباشرة
         const STORE_DB = {
             currency: 'ل.س',
             shamCash: {
@@ -548,11 +698,8 @@
             ]
         };
 
-        // قاعدة بيانات معرض الأعمال (أضف صور وعناوين أعمالك هنا)
-        const PORTFOLIO_DB = [
-            // مثال جاهز — أزل التعليق وعدل البيانات لإضافة عمل جديد:
-            // { title: 'لوحة محل تجاري', image: 'photo.jpg' }
-        ];
+        // قاعدة بيانات معرض الأعمال
+        const PORTFOLIO_DB = [];
 
         const defaultData = {
             heroTitle: 'أثر، نطبع فكرتك لتبقى',
@@ -578,13 +725,53 @@
             clients: []
         };
 
-        let activeCategory = 'all';
+        let activeCategoryId = 'printing';
         let cart = [];
+        let favorites = [];
+
+        // ======================== حركات GSAP الاحترافية ========================
+        function initMotion() {
+            if (!window.gsap) return;
+            if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+            gsap.from('.hero-stagger', {
+                y: 22,
+                opacity: 0,
+                duration: 0.75,
+                stagger: 0.12,
+                ease: 'power3.out',
+                clearProps: 'transform'
+            });
+
+            gsap.from('.hero-card-group', {
+                scale: 0.92,
+                opacity: 0,
+                duration: 0.85,
+                delay: 0.18,
+                ease: 'power3.out',
+                clearProps: 'transform'
+            });
+        }
+
+        function animatePageEnter(pageId) {
+            const el = document.getElementById(pageId);
+            if (!el || !window.gsap) return;
+            gsap.fromTo(el, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.38, ease: 'power2.out', clearProps: 'transform' });
+            const cards = el.querySelectorAll('.app-card');
+            if (cards.length) {
+                gsap.fromTo(cards, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.06, ease: 'power2.out', clearProps: 'transform' });
+            }
+        }
 
         // ======================== التنقل بين الصفحات المستقلة ========================
-        function navigateTo(pageName) {
-            const pages = ['home', 'store', 'portfolio'];
+        function navigateTo(pageName, categoryId = null) {
+            const pages = ['home', 'store', 'category', 'portfolio'];
             const target = pages.includes(pageName) ? pageName : 'home';
+
+            if (target === 'category' && categoryId) {
+                activeCategoryId = categoryId;
+                renderCategoryPage();
+            }
 
             pages.forEach(p => {
                 const el = document.getElementById(`page-${p}`);
@@ -592,35 +779,44 @@
             });
 
             document.querySelectorAll('.nav-item').forEach(link => {
-                link.classList.toggle('nav-link-active', link.getAttribute('data-nav') === target);
+                const nav = link.getAttribute('data-nav');
+                const isActive = nav === target || (target === 'category' && nav === 'store');
+                link.classList.toggle('nav-link-active', isActive);
             });
 
-            window.location.hash = target;
+            window.location.hash = target === 'category' ? `store/${activeCategoryId}` : target;
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            animatePageEnter(`page-${target}`);
         }
+
+        window.openCategoryPage = function (categoryId) {
+            const exists = STORE_DEPARTMENTS.some(d => d.id === categoryId);
+            navigateTo('category', exists ? categoryId : 'printing');
+        };
 
         function navigateToSection(sectionId) {
             const homeEl = document.getElementById('page-home');
             const wasHidden = homeEl.classList.contains('hidden');
-            if (wasHidden) {
-                navigateTo('home');
-            }
+            if (wasHidden) navigateTo('home');
             setTimeout(() => {
                 const targetEl = document.getElementById(sectionId);
                 if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
-            }, wasHidden ? 60 : 0);
+            }, wasHidden ? 80 : 0);
         }
 
         function syncPageFromHash() {
             const hash = (window.location.hash || '').replace('#', '');
-            if (hash === 'store' || hash === 'portfolio') {
+            if (hash.startsWith('store/')) {
+                const cat = hash.split('/')[1];
+                navigateTo('category', cat);
+            } else if (hash === 'store' || hash === 'portfolio') {
                 navigateTo(hash);
             } else if (['about', 'services', 'order', 'location', 'clients'].includes(hash)) {
                 navigateTo('home');
                 setTimeout(() => {
                     const el = document.getElementById(hash);
                     if (el) el.scrollIntoView({ behavior: 'smooth' });
-                }, 60);
+                }, 80);
             } else {
                 navigateTo('home');
             }
@@ -655,6 +851,7 @@
             const el = document.getElementById('toast');
             el.textContent = msg;
             el.classList.remove('hidden');
+            if (window.gsap) gsap.fromTo(el, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25 });
             clearTimeout(window._toastTimer);
             window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
         }
@@ -677,14 +874,7 @@
                         clients: Array.isArray(parsed.clients) ? parsed.clients : []
                     };
                 }
-            } catch (e) {
-                appData = {
-                    ...defaultData,
-                    services: defaultData.services.map(s => ({ ...s })),
-                    portfolio: [...PORTFOLIO_DB],
-                    clients: []
-                };
-            }
+            } catch (e) {}
         }
 
         function loadCart() {
@@ -692,15 +882,23 @@
                 const raw = localStorage.getItem(CART_STORAGE_KEY);
                 const parsed = raw ? JSON.parse(raw) : [];
                 cart = Array.isArray(parsed) ? parsed.filter(i => i && typeof i.id === 'string' && Number(i.qty) > 0) : [];
-            } catch (e) {
-                cart = [];
-            }
+            } catch (e) { cart = []; }
         }
 
         function saveCart() {
+            try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)); } catch (e) {}
+        }
+
+        function loadFavorites() {
             try {
-                localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-            } catch (e) {}
+                const raw = localStorage.getItem(FAV_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                favorites = Array.isArray(parsed) ? parsed : [];
+            } catch (e) { favorites = []; }
+        }
+
+        function saveFavorites() {
+            try { localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(favorites)); } catch (e) {}
         }
 
         function getCleanPhone(phone) {
@@ -731,9 +929,7 @@
                     wrapper.appendChild(img);
                 }
                 img.className = cls;
-                if (img.getAttribute('src') !== safeSrc) {
-                    img.src = safeSrc;
-                }
+                if (img.getAttribute('src') !== safeSrc) img.src = safeSrc;
             });
         }
 
@@ -752,9 +948,7 @@
             const wrapper = imgEl.closest('.logo-wrapper');
             if (!wrapper) return;
             const variant = wrapper.getAttribute('data-variant');
-            const sizeCls = variant === 'hero'
-                ? 'px-5 py-3 text-sm sm:text-base'
-                : 'px-3 py-1.5 text-xs';
+            const sizeCls = variant === 'hero' ? 'px-5 py-3 text-sm sm:text-base' : 'px-3 py-1.5 text-xs';
 
             wrapper.innerHTML = '';
             const btn = document.createElement('button');
@@ -773,54 +967,63 @@
             const file = e.target.files[0];
             if (!file) return;
             readFileAsDataURL(file, (dataUrl) => {
-                if (!isSafeImageSrc(dataUrl)) {
-                    showToast('صيغة الصورة غير مدعومة.');
-                    return;
-                }
+                if (!isSafeImageSrc(dataUrl)) { showToast('صيغة الصورة غير مدعومة.'); return; }
                 try {
                     localStorage.setItem(LOGO_STORAGE_KEY, dataUrl);
                     applyLogoSrc(dataUrl);
                     showToast('تم حفظ الشعار وتحديثه في الموقع!');
-                } catch (err) {
-                    showToast('حجم الصورة كبير جداً.');
-                }
+                } catch (err) { showToast('حجم الصورة كبير جداً.'); }
             });
             e.target.value = '';
         });
 
-        function getCategoryLabel(catId) {
-            const found = STORE_CATEGORIES.find(c => c.id === catId);
-            return found ? found.label : 'منتج';
-        }
-
-        function renderStoreCategories() {
-            const container = document.getElementById('store-categories');
-            container.innerHTML = STORE_CATEGORIES.map(cat => {
-                const active = cat.id === activeCategory;
+        // ======================== عرض بوابة الأقسام فقط ========================
+        function renderStoreDepartments() {
+            const grid = document.getElementById('store-departments-grid');
+            grid.innerHTML = STORE_DEPARTMENTS.map(dept => {
+                const count = STORE_DB.products.filter(p => p.category === dept.id).length;
                 return `
-                    <button type="button" onclick="selectStoreCategory('${escapeHTML(cat.id)}')"
-                            class="px-5 py-2.5 rounded-full text-sm font-extrabold transition cursor-pointer ${
-                                active
-                                    ? 'bg-athar-navy text-white shadow-md'
-                                    : 'bg-white text-athar-navy border border-slate-200 hover:border-athar-teal'
-                            }">
-                        ${escapeHTML(cat.label)}
+                    <button type="button" onclick="openCategoryPage('${escapeHTML(dept.id)}')"
+                            class="app-card p-6 text-right flex flex-col justify-between gap-5 cursor-pointer group">
+                        <div class="flex items-center justify-between">
+                            <span class="w-14 h-14 rounded-2xl bg-athar-navy text-white text-2xl flex items-center justify-center shadow-md group-hover:bg-athar-teal transition">
+                                ${escapeHTML(dept.icon)}
+                            </span>
+                            <span class="text-xs font-extrabold text-athar-teal bg-cyan-50 px-3 py-1 rounded-full">
+                                ${count} منتجات
+                            </span>
+                        </div>
+                        <div class="space-y-1.5">
+                            <h2 class="text-2xl font-black text-athar-navy group-hover:text-athar-teal transition">${escapeHTML(dept.title)}</h2>
+                            <p class="text-slate-600 text-sm leading-relaxed">${escapeHTML(dept.desc)}</p>
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-sm font-extrabold text-athar-navy">
+                            <span>دخول القسم</span>
+                            <span class="text-athar-teal group-hover:-translate-x-1 transition-transform">←</span>
+                        </div>
                     </button>
                 `;
             }).join('');
         }
 
-        window.selectStoreCategory = function (catId) {
-            activeCategory = catId;
-            renderStoreCategories();
-            renderStoreProducts();
-        };
+        // ======================== صفحة القسم المستقلة ========================
+        function renderCategoryPage() {
+            const dept = STORE_DEPARTMENTS.find(d => d.id === activeCategoryId) || STORE_DEPARTMENTS[0];
+            document.getElementById('category-page-title').textContent = dept.title;
+            document.getElementById('category-page-desc').textContent = dept.desc;
+            const searchInput = document.getElementById('category-search-input');
+            if (searchInput) searchInput.value = '';
+            renderCategoryProducts();
+        }
 
-        function renderStoreProducts() {
-            const grid = document.getElementById('store-grid');
-            const empty = document.getElementById('store-empty');
-            const items = (STORE_DB.products || []).filter(p =>
-                p && (activeCategory === 'all' || p.category === activeCategory)
+        window.renderCategoryProducts = function () {
+            const q = (document.getElementById('category-search-input')?.value || '').trim().toLowerCase();
+            const grid = document.getElementById('category-products-grid');
+            const empty = document.getElementById('category-empty');
+
+            const items = STORE_DB.products.filter(p =>
+                p.category === activeCategoryId &&
+                (!q || p.title.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q))
             );
 
             if (items.length === 0) {
@@ -832,20 +1035,25 @@
 
             grid.innerHTML = items.map(item => {
                 const imgSrc = isSafeImageSrc(item.image) ? item.image.trim() : 'photo.jpg';
+                const isFav = favorites.includes(item.id);
                 return `
-                    <div class="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-100 flex flex-col">
-                        <div class="aspect-square bg-slate-100 overflow-hidden">
-                            <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover">
+                    <div class="app-card overflow-hidden flex flex-col">
+                        <div class="relative aspect-square bg-slate-100 overflow-hidden cursor-pointer" onclick="openProductModal('${escapeHTML(item.id)}')">
+                            <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                            <button type="button" onclick="event.stopPropagation(); toggleFavorite('${escapeHTML(item.id)}')"
+                                    aria-label="مفضلة"
+                                    class="fav-btn ${isFav ? 'active' : ''} absolute top-3 left-3 w-10 h-10 rounded-full bg-white/90 shadow-md flex items-center justify-center cursor-pointer">
+                                <svg class="w-5 h-5 text-athar-navy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                </svg>
+                            </button>
                         </div>
                         <div class="p-5 flex-1 flex flex-col justify-between space-y-4 text-right">
-                            <div class="space-y-1.5">
-                                <span class="inline-block text-xs font-bold text-athar-teal bg-cyan-50 px-3 py-1 rounded-full">
-                                    ${escapeHTML(getCategoryLabel(item.category))}
-                                </span>
+                            <div class="space-y-1 cursor-pointer" onclick="openProductModal('${escapeHTML(item.id)}')">
                                 <h3 class="text-lg font-black text-athar-navy">${escapeHTML(item.title)}</h3>
                                 <p class="text-slate-600 text-sm leading-relaxed">${escapeHTML(item.desc || '')}</p>
                             </div>
-                            <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                            <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
                                 <span class="text-base font-black text-athar-navy" dir="ltr">${escapeHTML(formatPrice(item.price))}</span>
                                 <button type="button" onclick="addToCart('${escapeHTML(item.id)}')"
                                         class="bg-athar-teal hover:bg-athar-tealLight text-white text-sm font-extrabold px-4 py-2 rounded-full transition cursor-pointer">
@@ -856,19 +1064,49 @@
                     </div>
                 `;
             }).join('');
-        }
+        };
 
+        window.toggleFavorite = function (productId) {
+            if (favorites.includes(productId)) {
+                favorites = favorites.filter(id => id !== productId);
+            } else {
+                favorites.push(productId);
+            }
+            saveFavorites();
+            renderCategoryProducts();
+        };
+
+        window.openProductModal = function (productId) {
+            const product = STORE_DB.products.find(p => p.id === productId);
+            if (!product) return;
+            const dept = STORE_DEPARTMENTS.find(d => d.id === product.category);
+            document.getElementById('modal-product-img').src = isSafeImageSrc(product.image) ? product.image.trim() : 'photo.jpg';
+            document.getElementById('modal-product-cat').textContent = dept ? dept.title : '';
+            document.getElementById('modal-product-title').textContent = product.title;
+            document.getElementById('modal-product-price').textContent = formatPrice(product.price);
+            document.getElementById('modal-product-desc').textContent = product.desc || '';
+            const btn = document.getElementById('modal-add-cart-btn');
+            btn.onclick = () => {
+                addToCart(product.id);
+                closeProductModal();
+            };
+            document.getElementById('product-modal-backdrop').classList.remove('hidden');
+        };
+
+        window.closeProductModal = function () {
+            document.getElementById('product-modal-backdrop').classList.add('hidden');
+        };
+
+        // ======================== السلة والدفع عبر شام كاش ========================
         window.addToCart = function (productId) {
             const product = STORE_DB.products.find(p => p.id === productId);
             if (!product) return;
             const existing = cart.find(c => c.id === productId);
-            if (existing) {
-                existing.qty += 1;
-            } else {
-                cart.push({ id: product.id, qty: 1 });
-            }
+            if (existing) existing.qty += 1;
+            else cart.push({ id: product.id, qty: 1 });
             saveCart();
             renderCart();
+            if (window.gsap) gsap.fromTo('#cart-count-badge', { scale: 1.45 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' });
             showToast(`تمت إضافة "${product.title}" إلى السلة.`);
         };
 
@@ -876,9 +1114,7 @@
             const idx = cart.findIndex(c => c.id === productId);
             if (idx === -1) return;
             cart[idx].qty += delta;
-            if (cart[idx].qty <= 0) {
-                cart.splice(idx, 1);
-            }
+            if (cart[idx].qty <= 0) cart.splice(idx, 1);
             saveCart();
             renderCart();
         };
@@ -891,8 +1127,10 @@
 
         function renderCart() {
             const totalQty = cart.reduce((sum, item) => sum + Number(item.qty || 0), 0);
-            document.getElementById('cart-count-badge').textContent = totalQty;
-            document.getElementById('store-cart-count').textContent = totalQty;
+            ['cart-count-badge', 'store-cart-count', 'category-cart-count'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = totalQty;
+            });
 
             const list = document.getElementById('cart-items-list');
             const totalEl = document.getElementById('cart-total-price');
@@ -952,10 +1190,7 @@
 
         document.getElementById('checkout-form').addEventListener('submit', (e) => {
             e.preventDefault();
-            if (cart.length === 0) {
-                showToast('أضف منتجات إلى السلة أولاً.');
-                return;
-            }
+            if (cart.length === 0) { showToast('أضف منتجات إلى السلة أولاً.'); return; }
 
             const buyerName = document.getElementById('buyer-name').value.trim();
             const buyerPhone = document.getElementById('buyer-phone').value.trim();
@@ -1010,8 +1245,8 @@
             document.getElementById('location-map-btn').href = safeMapUrl;
 
             renderServices();
-            renderStoreCategories();
-            renderStoreProducts();
+            renderStoreDepartments();
+            renderCategoryPage();
             renderPortfolio();
             renderClients();
             renderCart();
@@ -1020,7 +1255,7 @@
         function renderServices() {
             const grid = document.getElementById('services-grid');
             grid.innerHTML = appData.services.map(s => `
-                <div class="bg-white rounded-2xl shadow-lg shadow-slate-200/80 border border-slate-100 border-t-4 border-t-athar-teal p-6 text-right">
+                <div class="app-card border-t-4 border-t-athar-teal p-6 text-right">
                     <h3 class="text-xl font-extrabold text-athar-navy mb-2">${escapeHTML(s.title)}</h3>
                     <p class="text-slate-600 leading-relaxed text-sm sm:text-base">${escapeHTML(s.desc)}</p>
                 </div>
@@ -1039,7 +1274,7 @@
             }
             empty.classList.add('hidden');
             grid.innerHTML = validItems.map(item => `
-                <div class="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-100">
+                <div class="app-card overflow-hidden">
                     <div class="aspect-square overflow-hidden bg-slate-100">
                         <img src="${escapeHTML(item.image.trim())}" alt="${escapeHTML(item.title || 'عمل أثر')}" class="w-full h-full object-cover">
                     </div>
@@ -1060,7 +1295,7 @@
             }
             empty.classList.add('hidden');
             grid.innerHTML = validItems.map(item => `
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-center aspect-square">
+                <div class="app-card p-4 flex items-center justify-center aspect-square">
                     <img src="${escapeHTML(item.image.trim())}" alt="شعار عميل" class="max-w-full max-h-full object-contain">
                 </div>
             `).join('');
@@ -1086,8 +1321,10 @@
 
         loadData();
         loadCart();
+        loadFavorites();
         renderWebsite();
         syncPageFromHash();
+        initMotion();
     </script>
 </body>
 </html>
