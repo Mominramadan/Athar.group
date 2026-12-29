@@ -179,17 +179,18 @@
             transition: transform 0.25s ease, fill 0.25s ease, stroke 0.25s ease;
         }
 
-        /* أنيميشن القائمة المنسدلة في الهيدر */
+        /* قائمة منسدلة معتمة بالكامل مع أنيميشن أنيق */
         .header-dropdown-panel {
+            background-color: #0b2545;
             opacity: 0;
             transform: translateY(-10px) scale(0.97);
             transform-origin: top right;
             pointer-events: none;
             visibility: hidden;
             transition:
-                opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                visibility 0.24s ease;
+                opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0.22s ease;
         }
         .header-dropdown-panel.is-open {
             opacity: 1;
@@ -201,8 +202,8 @@
             opacity: 0;
             transform: translateX(8px);
             transition:
-                opacity 0.22s ease,
-                transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.2s ease,
+                transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
                 background-color 0.2s ease,
                 color 0.2s ease;
         }
@@ -222,6 +223,29 @@
         [aria-expanded="true"] .dropdown-chevron {
             transform: rotate(180deg);
         }
+
+        /* شكل ومقاس شعار الهيدر */
+        .header-logo-frame {
+            height: 46px;
+            min-width: 92px;
+            max-width: 145px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: #162a47;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        @media (min-width: 640px) {
+            .header-logo-frame {
+                height: 54px;
+                min-width: 110px;
+                max-width: 170px;
+                padding: 5px 12px;
+            }
+        }
     </style>
 </head>
 
@@ -231,13 +255,13 @@
     <input type="file" id="quick-logo-input" accept="image/*" class="hidden">
 
     <!-- ======================== 1. الهيدر المشترك ======================== -->
-    <header id="site-header" class="bg-athar-navy text-white py-3 px-4 sm:px-6 lg:px-8 sticky top-0 z-30 shadow-lg shadow-athar-navy/20 backdrop-blur-md bg-athar-navy/95">
+    <header id="site-header" class="bg-athar-navy text-white py-3 px-4 sm:px-6 lg:px-8 sticky top-0 z-50 shadow-lg shadow-athar-navy/30">
         <div class="max-w-5xl mx-auto">
             <div class="flex items-center justify-between gap-2.5 sm:gap-4">
-                <!-- الشعار يمين -->
+                <!-- الشعار يمين (photo1) -->
                 <a href="#home" onclick="navigateTo('home'); closeHeaderMenu(); return false;" class="flex items-center shrink-0">
-                    <div class="logo-wrapper flex items-center" data-variant="header">
-                        <img src="photo.jpg" alt="أثر | ATHAR" class="athar-logo-img h-12 sm:h-14 w-auto object-contain rounded-lg" onerror="handleLogoError(this)">
+                    <div class="logo-wrapper header-logo-frame" data-variant="header">
+                        <img src="photo1.jpg" alt="أثر | ATHAR" class="athar-logo-img h-full w-auto object-contain" onerror="handleLogoError(this)">
                     </div>
                 </a>
 
@@ -262,7 +286,7 @@
 
                         <div id="mobile-dropdown-menu"
                              role="menu"
-                             class="header-dropdown-panel absolute right-0 mt-2.5 w-52 rounded-2xl bg-athar-navyCard/98 backdrop-blur-xl border border-white/15 shadow-2xl p-1.5 z-50">
+                             class="header-dropdown-panel absolute right-0 mt-2.5 w-56 rounded-2xl border border-cyan-400/25 shadow-[0_20px_50px_rgba(0,0,0,0.65)] p-2 z-[999]">
                             <a href="#home" role="menuitem" data-nav="home"
                                onclick="navigateTo('home'); closeHeaderMenu(); return false;"
                                class="header-dropdown-item nav-item flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 hover:text-cyan-300">
