@@ -117,20 +117,41 @@
             background: #0d7a94;
             border-radius: 8px;
         }
+        .nav-link-active {
+            color: #67e8f9;
+            position: relative;
+        }
+        .nav-link-active::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            right: 0;
+            left: 0;
+            height: 2px;
+            background-color: #67e8f9;
+            border-radius: 999px;
+        }
+        .page-view {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
 
-<body class="bg-white text-athar-navy antialiased">
+<body class="bg-white text-athar-navy antialiased min-h-screen flex flex-col">
 
     <!-- حقل مخفي لرفع الشعار مباشرة عند الضغط على زر "رفع الشعار" -->
     <input type="file" id="quick-logo-input" accept="image/*" class="hidden">
 
-    <!-- ======================== 1. الهيدر ======================== -->
-    <header class="bg-athar-navy text-white pt-4 pb-2 px-4 sm:px-6 lg:px-8">
+    <!-- ======================== 1. الهيدر المشترك ======================== -->
+    <header class="bg-athar-navy text-white pt-4 pb-3 px-4 sm:px-6 lg:px-8 sticky top-0 z-30 shadow-md">
         <div class="max-w-5xl mx-auto">
             <div class="flex items-center justify-between gap-4">
                 <!-- الشعار يمين -->
-                <a href="#top" class="flex items-center shrink-0">
+                <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center shrink-0">
                     <div class="logo-wrapper flex items-center" data-variant="header">
                         <img src="photo.jpg" alt="أثر | ATHAR" class="athar-logo-img h-14 w-auto object-contain rounded-lg" onerror="handleLogoError(this)">
                     </div>
@@ -138,11 +159,12 @@
 
                 <!-- الروابط -->
                 <nav class="flex flex-wrap items-center justify-end gap-4 sm:gap-6 text-sm sm:text-base font-bold">
-                    <a href="#about" class="hover:text-cyan-300 transition">من نحن</a>
-                    <a href="#services" class="hover:text-cyan-300 transition">خدماتنا</a>
-                    <a href="#store" class="hover:text-cyan-300 transition">المتجر</a>
-                    <a href="#portfolio" class="hover:text-cyan-300 transition">أعمالنا</a>
-                    <a href="#order" class="hover:text-cyan-300 transition">اطلب الآن</a>
+                    <a href="#home" data-nav="home" onclick="navigateTo('home'); return false;" class="nav-item hover:text-cyan-300 transition">الرئيسية</a>
+                    <a href="#about" data-nav="about" onclick="navigateToSection('about'); return false;" class="hover:text-cyan-300 transition">من نحن</a>
+                    <a href="#services" data-nav="services" onclick="navigateToSection('services'); return false;" class="hover:text-cyan-300 transition">خدماتنا</a>
+                    <a href="#store" data-nav="store" onclick="navigateTo('store'); return false;" class="nav-item hover:text-cyan-300 transition">المتجر</a>
+                    <a href="#portfolio" data-nav="portfolio" onclick="navigateTo('portfolio'); return false;" class="nav-item hover:text-cyan-300 transition">معرض الأعمال</a>
+                    <a href="#order" data-nav="order" onclick="navigateToSection('order'); return false;" class="hover:text-cyan-300 transition">اطلب الآن</a>
                     <button type="button" onclick="openCartDrawer()" class="relative inline-flex items-center gap-2 bg-athar-teal hover:bg-athar-tealLight text-white px-4 py-2 rounded-full transition cursor-pointer">
                         <span>السلة</span>
                         <span id="cart-count-badge" class="bg-white text-athar-navy text-xs font-black px-2 py-0.5 rounded-full">0</span>
@@ -150,202 +172,254 @@
                 </nav>
             </div>
             <div class="mt-2 text-right">
-                <a href="#location" class="inline-block text-sm sm:text-base font-bold text-white/90 hover:text-cyan-300 transition">موقعنا</a>
+                <a href="#location" onclick="navigateToSection('location'); return false;" class="inline-block text-sm sm:text-base font-bold text-white/90 hover:text-cyan-300 transition">موقعنا</a>
             </div>
         </div>
     </header>
 
-    <!-- ======================== 2. القسم الرئيسي (Hero) ======================== -->
-    <section id="top" class="relative bg-athar-navy text-white pt-8 pb-24 sm:pt-12 sm:pb-32 overflow-hidden">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center lg:text-right">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-                <div class="lg:col-span-7 space-y-4">
-                    <h1 id="display-hero-title" class="text-3xl sm:text-5xl font-black leading-tight">
-                        أثر، نطبع فكرتك لتبقى
-                    </h1>
-                    <p id="display-hero-subtitle" class="text-lg sm:text-xl text-cyan-100/90 font-semibold">
-                        طباعة وإعلان بجودة تترك أثراً.
-                    </p>
-                    <div class="pt-4 flex flex-wrap gap-3 justify-center lg:justify-start">
-                        <a id="hero-whatsapp-btn" href="https://wa.me/963998041690" target="_blank" rel="noopener noreferrer"
-                           class="inline-flex items-center justify-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold text-base sm:text-lg px-8 py-3.5 rounded-full shadow-lg transition">
-                            اطلب عبر واتساب
-                        </a>
-                        <a href="#store"
-                           class="inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white font-bold text-base sm:text-lg px-7 py-3.5 rounded-full border border-white/25 transition">
-                            تصفح المتجر
-                        </a>
-                    </div>
-                </div>
+    <main class="flex-1">
+        <!-- ========================================================================= -->
+        <!-- الصفحة 1: صفحة المعلومات الرئيسية (الرئيسية + خدماتنا + من نحن + عملاؤنا + اطلب + موقعنا) -->
+        <!-- ========================================================================= -->
+        <div id="page-home" class="page-view">
 
-                <!-- بطاقة الشعار المائلة -->
-                <div class="lg:col-span-5 flex justify-center pt-6 lg:pt-0">
-                    <div class="relative w-60 h-60 sm:w-72 sm:h-72 flex items-center justify-center">
-                        <div class="absolute inset-0 bg-athar-teal rounded-3xl card-tilt-back shadow-2xl"></div>
-                        <div class="relative w-full h-full bg-athar-navyCard rounded-3xl card-tilt-front shadow-2xl border border-white/10 p-3 flex items-center justify-center overflow-hidden">
-                            <div class="logo-wrapper w-full h-full flex items-center justify-center" data-variant="hero">
-                                <img src="photo.jpg" alt="أثر | ATHAR" class="athar-logo-img w-full h-full object-contain rounded-2xl" onerror="handleLogoError(this)">
+            <!-- القسم الرئيسي (Hero) -->
+            <section id="top" class="relative bg-athar-navy text-white pt-8 pb-24 sm:pt-12 sm:pb-32 overflow-hidden">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center lg:text-right">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                        <div class="lg:col-span-7 space-y-4">
+                            <h1 id="display-hero-title" class="text-3xl sm:text-5xl font-black leading-tight">
+                                أثر، نطبع فكرتك لتبقى
+                            </h1>
+                            <p id="display-hero-subtitle" class="text-lg sm:text-xl text-cyan-100/90 font-semibold">
+                                طباعة وإعلان بجودة تترك أثراً.
+                            </p>
+                            <div class="pt-4 flex flex-wrap gap-3 justify-center lg:justify-start">
+                                <a id="hero-whatsapp-btn" href="https://wa.me/963998041690" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center justify-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold text-base sm:text-lg px-8 py-3.5 rounded-full shadow-lg transition">
+                                    اطلب عبر واتساب
+                                </a>
+                                <button type="button" onclick="navigateTo('store')"
+                                        class="inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white font-bold text-base sm:text-lg px-7 py-3.5 rounded-full border border-white/25 transition cursor-pointer">
+                                    تصفح المتجر
+                                </button>
+                                <button type="button" onclick="navigateTo('portfolio')"
+                                        class="inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white font-bold text-base sm:text-lg px-7 py-3.5 rounded-full border border-white/25 transition cursor-pointer">
+                                    معرض الأعمال
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- بطاقة الشعار المائلة -->
+                        <div class="lg:col-span-5 flex justify-center pt-6 lg:pt-0">
+                            <div class="relative w-60 h-60 sm:w-72 sm:h-72 flex items-center justify-center">
+                                <div class="absolute inset-0 bg-athar-teal rounded-3xl card-tilt-back shadow-2xl"></div>
+                                <div class="relative w-full h-full bg-athar-navyCard rounded-3xl card-tilt-front shadow-2xl border border-white/10 p-3 flex items-center justify-center overflow-hidden">
+                                    <div class="logo-wrapper w-full h-full flex items-center justify-center" data-variant="hero">
+                                        <img src="photo.jpg" alt="أثر | ATHAR" class="athar-logo-img w-full h-full object-contain rounded-2xl" onerror="handleLogoError(this)">
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <!-- الموجة السفلية -->
-        <div class="absolute bottom-0 left-0 right-0 w-full leading-none pointer-events-none">
-            <svg class="w-full h-12 sm:h-20" viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M0,45 C320,120 720,0 1440,65 L1440,120 L0,120 Z" fill="#0d7a94"></path>
-                <path d="M0,65 C360,130 800,15 1440,80 L1440,120 L0,120 Z" fill="#ffffff"></path>
-            </svg>
-        </div>
-    </section>
-
-    <!-- ======================== 3. قسم خدماتنا ======================== -->
-    <section id="services" class="py-14 sm:py-20 bg-white">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
-        </div>
-    </section>
-
-    <!-- ======================== 3.5 قسم المتجر ======================== -->
-    <section id="store" class="py-14 sm:py-20 bg-athar-bgLight">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-right">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
-                <div>
-                    <h2 class="text-3xl sm:text-4xl font-black text-athar-navy">المتجر</h2>
-                    <p class="text-slate-600 font-semibold mt-1">اختر منتجاتك وأضفها للسلة، والدفع عبر شام كاش ثم تأكيد الطلب على واتساب.</p>
+                <!-- الموجة السفلية -->
+                <div class="absolute bottom-0 left-0 right-0 w-full leading-none pointer-events-none">
+                    <svg class="w-full h-12 sm:h-20" viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M0,45 C320,120 720,0 1440,65 L1440,120 L0,120 Z" fill="#0d7a94"></path>
+                        <path d="M0,65 C360,130 800,15 1440,80 L1440,120 L0,120 Z" fill="#ffffff"></path>
+                    </svg>
                 </div>
-                <button type="button" onclick="openCartDrawer()"
-                        class="inline-flex items-center justify-center gap-2 bg-athar-navy hover:bg-slate-900 text-white font-bold px-6 py-3 rounded-full shadow-md transition cursor-pointer self-start sm:self-auto">
-                    <span>سلة الشراء</span>
-                    <span id="store-cart-count" class="bg-athar-teal text-white text-xs font-black px-2.5 py-0.5 rounded-full">0</span>
-                </button>
-            </div>
+            </section>
 
-            <!-- تبويبات الأقسام -->
-            <div id="store-categories" class="flex flex-wrap gap-2.5 mb-8"></div>
-
-            <!-- شبكة المنتجات -->
-            <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-            <p id="store-empty" class="hidden text-slate-600 text-lg font-semibold py-6">
-                لا توجد منتجات منشورة في هذا القسم حالياً.
-            </p>
-        </div>
-    </section>
-
-    <!-- ======================== 4. قسم من نحن ======================== -->
-    <section id="about" class="py-14 sm:py-20 bg-white">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
-                <div class="md:col-span-7 text-right space-y-4">
-                    <h2 class="text-3xl sm:text-4xl font-black text-athar-navy">من نحن</h2>
-                    <p id="display-about-text" class="text-slate-700 text-lg leading-loose font-medium">
-                        في أثر نجمع الطباعة والدعاية والإعلان والديكورات الحديثة والحدادة الإفرنجية تحت سقف واحد، لنقدّم لك عملاً متكاملاً من الفكرة حتى التسليم. خبرة تتجاوز خمس سنوات في جميع هذه المجالات، وعناية بالتفاصيل وجودة تدوم، لأن عملنا يحمل اسمنا.
-                    </p>
+            <!-- قسم خدماتنا -->
+            <section id="services" class="py-14 sm:py-20 bg-white">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
                 </div>
+            </section>
 
-                <div class="md:col-span-5 flex justify-center">
-                    <div class="blob-shape w-52 h-52 sm:w-60 sm:h-60 flex flex-col items-center justify-center text-white shadow-xl p-6 text-center">
-                        <span class="text-6xl font-black tracking-tight" dir="ltr">5+</span>
-                        <span class="text-lg font-bold mt-1 text-cyan-100">سنوات من الخبرة</span>
+            <!-- قسم من نحن -->
+            <section id="about" class="py-14 sm:py-20 bg-athar-bgLight">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
+                        <div class="md:col-span-7 text-right space-y-4">
+                            <h2 class="text-3xl sm:text-4xl font-black text-athar-navy">من نحن</h2>
+                            <p id="display-about-text" class="text-slate-700 text-lg leading-loose font-medium">
+                                في أثر نجمع الطباعة والدعاية والإعلان والديكورات الحديثة والحدادة الإفرنجية تحت سقف واحد، لنقدّم لك عملاً متكاملاً من الفكرة حتى التسليم. خبرة تتجاوز خمس سنوات في جميع هذه المجالات، وعناية بالتفاصيل وجودة تدوم، لأن عملنا يحمل اسمنا.
+                            </p>
+                        </div>
+
+                        <div class="md:col-span-5 flex justify-center">
+                            <div class="blob-shape w-52 h-52 sm:w-60 sm:h-60 flex flex-col items-center justify-center text-white shadow-xl p-6 text-center">
+                                <span class="text-6xl font-black tracking-tight" dir="ltr">5+</span>
+                                <span class="text-lg font-bold mt-1 text-cyan-100">سنوات من الخبرة</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </section>
+            </section>
 
-    <!-- ======================== 5. معرض أعمالنا ======================== -->
-    <section id="portfolio" class="py-14 sm:py-20 bg-athar-bgLight">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-right">
-            <h2 class="text-3xl sm:text-4xl font-black text-athar-navy mb-4">معرض أعمالنا</h2>
-            <div id="portfolio-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-            <p id="portfolio-empty" class="text-slate-600 text-lg font-semibold py-4">
-                ستظهر صور أعمالنا هنا قريباً.
-            </p>
-        </div>
-    </section>
-
-    <!-- ======================== 6. عملاؤنا ======================== -->
-    <section id="clients" class="py-14 sm:py-20 bg-white">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-right">
-            <h2 class="text-3xl sm:text-4xl font-black text-athar-navy mb-4">عملاؤنا</h2>
-            <div id="clients-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5"></div>
-            <p id="clients-empty" class="text-slate-600 text-lg font-semibold py-4">
-                ستظهر شعارات عملائنا هنا قريباً.
-            </p>
-        </div>
-    </section>
-
-    <!-- ======================== 7. ابدأ طلبك الآن ======================== -->
-    <section id="order" class="py-14 sm:py-20 bg-athar-bgLight">
-        <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="order-gradient rounded-3xl p-6 sm:p-10 shadow-2xl text-white">
-                <h2 class="text-3xl sm:text-4xl font-black text-center mb-6">ابدأ طلبك الآن</h2>
-
-                <form id="order-form" class="space-y-4">
-                    <input type="text" id="order-name" required placeholder="اسمك"
-                           class="w-full bg-white text-athar-navy placeholder-slate-400 font-semibold rounded-2xl px-5 py-3.5 focus:outline-none focus:ring-4 focus:ring-cyan-400/50 transition">
-
-                    <select id="order-service" required
-                            class="w-full bg-white text-athar-navy font-semibold rounded-2xl px-5 py-3.5 focus:outline-none focus:ring-4 focus:ring-cyan-400/50 transition cursor-pointer">
-                        <option value="طباعة">طباعة</option>
-                        <option value="الدعاية والإعلان">الدعاية والإعلان</option>
-                        <option value="الديكورات الحديثة">الديكورات الحديثة</option>
-                        <option value="الحدادة الإفرنجية">الحدادة الإفرنجية</option>
-                    </select>
-
-                    <input type="text" id="order-quantity" placeholder="الكمية أو المقاس"
-                           class="w-full bg-white text-athar-navy placeholder-slate-400 font-semibold rounded-2xl px-5 py-3.5 focus:outline-none focus:ring-4 focus:ring-cyan-400/50 transition">
-
-                    <textarea id="order-details" rows="4" placeholder="تفاصيل الطلب"
-                              class="w-full bg-white text-athar-navy placeholder-slate-400 font-semibold rounded-2xl px-5 py-3.5 focus:outline-none focus:ring-4 focus:ring-cyan-400/50 transition resize-none"></textarea>
-
-                    <button type="submit"
-                            class="w-full bg-athar-navy hover:bg-slate-900 text-white font-extrabold text-lg py-3.5 rounded-full shadow-lg transition cursor-pointer">
-                        إرسال الطلب عبر واتساب
-                    </button>
-
-                    <p class="text-center text-cyan-100 text-sm font-medium pt-1">
-                        ملف التصميم يمكنك إرفاقه داخل محادثة واتساب بعد الإرسال.
+            <!-- عملاؤنا -->
+            <section id="clients" class="py-14 sm:py-20 bg-white">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-right">
+                    <h2 class="text-3xl sm:text-4xl font-black text-athar-navy mb-4">عملاؤنا</h2>
+                    <div id="clients-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5"></div>
+                    <p id="clients-empty" class="text-slate-600 text-lg font-semibold py-4">
+                        ستظهر شعارات عملائنا هنا قريباً.
                     </p>
-                </form>
-            </div>
+                </div>
+            </section>
+
+            <!-- ابدأ طلبك الآن -->
+            <section id="order" class="py-14 sm:py-20 bg-athar-bgLight">
+                <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="order-gradient rounded-3xl p-6 sm:p-10 shadow-2xl text-white">
+                        <h2 class="text-3xl sm:text-4xl font-black text-center mb-6">ابدأ طلبك الآن</h2>
+
+                        <form id="order-form" class="space-y-4">
+                            <input type="text" id="order-name" required placeholder="اسمك"
+                                   class="w-full bg-white text-athar-navy placeholder-slate-400 font-semibold rounded-2xl px-5 py-3.5 focus:outline-none focus:ring-4 focus:ring-cyan-400/50 transition">
+
+                            <select id="order-service" required
+                                    class="w-full bg-white text-athar-navy font-semibold rounded-2xl px-5 py-3.5 focus:outline-none focus:ring-4 focus:ring-cyan-400/50 transition cursor-pointer">
+                                <option value="طباعة">طباعة</option>
+                                <option value="الدعاية والإعلان">الدعاية والإعلان</option>
+                                <option value="الديكورات الحديثة">الديكورات الحديثة</option>
+                                <option value="الحدادة الإفرنجية">الحدادة الإفرنجية</option>
+                            </select>
+
+                            <input type="text" id="order-quantity" placeholder="الكمية أو المقاس"
+                                   class="w-full bg-white text-athar-navy placeholder-slate-400 font-semibold rounded-2xl px-5 py-3.5 focus:outline-none focus:ring-4 focus:ring-cyan-400/50 transition">
+
+                            <textarea id="order-details" rows="4" placeholder="تفاصيل الطلب"
+                                      class="w-full bg-white text-athar-navy placeholder-slate-400 font-semibold rounded-2xl px-5 py-3.5 focus:outline-none focus:ring-4 focus:ring-cyan-400/50 transition resize-none"></textarea>
+
+                            <button type="submit"
+                                    class="w-full bg-athar-navy hover:bg-slate-900 text-white font-extrabold text-lg py-3.5 rounded-full shadow-lg transition cursor-pointer">
+                                إرسال الطلب عبر واتساب
+                            </button>
+
+                            <p class="text-center text-cyan-100 text-sm font-medium pt-1">
+                                ملف التصميم يمكنك إرفاقه داخل محادثة واتساب بعد الإرسال.
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- موقعنا -->
+            <section id="location" class="py-14 sm:py-20 bg-white">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-right space-y-3">
+                    <h2 class="text-3xl sm:text-4xl font-black text-athar-navy mb-4">موقعنا</h2>
+
+                    <p id="address-text" class="text-slate-700 text-lg font-semibold leading-relaxed">
+                        إدلب - معرة النعمان - طلعة عمر الكامل، جانب جامع الهبوبي
+                    </p>
+
+                    <p class="text-slate-600 text-base font-semibold">للتواصل والاستفسار (اتصال وواتساب):</p>
+                    <p id="display-phone" class="text-2xl sm:text-3xl font-black text-athar-navy tracking-wide" dir="ltr">
+                        +963998041690
+                    </p>
+
+                    <div class="pt-3 flex flex-wrap justify-start gap-3">
+                        <a id="location-map-btn" href="https://maps.app.goo.gl/eryVzYArjZ1QXtzt6" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition">
+                            افتح الخريطة
+                        </a>
+                        <a id="location-call-btn" href="tel:+963998041690"
+                           class="inline-flex items-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition">
+                            اتصل بنا
+                        </a>
+                        <a id="location-wa-btn" href="https://wa.me/963998041690" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition">
+                            واتساب
+                        </a>
+                    </div>
+                </div>
+            </section>
         </div>
-    </section>
 
-    <!-- ======================== 8. موقعنا ======================== -->
-    <section id="location" class="py-14 sm:py-20 bg-white">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-right space-y-3">
-            <h2 class="text-3xl sm:text-4xl font-black text-athar-navy mb-4">موقعنا</h2>
+        <!-- ========================================================================= -->
+        <!-- الصفحة 2: صفحة المتجر المستقلة                                              -->
+        <!-- ========================================================================= -->
+        <div id="page-store" class="page-view hidden">
+            <section class="bg-athar-navy text-white py-12 sm:py-16">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="text-right space-y-2">
+                        <p class="text-cyan-300 text-sm font-bold">متجر أثر الإلكتروني</p>
+                        <h1 class="text-3xl sm:text-5xl font-black">المتجر</h1>
+                        <p class="text-cyan-100/90 font-semibold max-w-2xl">
+                            اختر منتجاتك وأضفها للسلة، والدفع عبر شام كاش ثم تأكيد الطلب مباشرة على واتساب.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <button type="button" onclick="openCartDrawer()"
+                                class="inline-flex items-center justify-center gap-2 bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition cursor-pointer">
+                            <span>سلة الشراء</span>
+                            <span id="store-cart-count" class="bg-white text-athar-navy text-xs font-black px-2.5 py-0.5 rounded-full">0</span>
+                        </button>
+                        <button type="button" onclick="navigateTo('home')"
+                                class="inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white font-bold px-6 py-3 rounded-full border border-white/25 transition cursor-pointer">
+                            العودة للرئيسية
+                        </button>
+                    </div>
+                </div>
+            </section>
 
-            <p id="address-text" class="text-slate-700 text-lg font-semibold leading-relaxed">
-                إدلب - معرة النعمان - طلعة عمر الكامل، جانب جامع الهبوبي
-            </p>
+            <section class="py-12 sm:py-16 bg-athar-bgLight min-h-[60vh]">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-right">
+                    <!-- تبويبات الأقسام -->
+                    <div id="store-categories" class="flex flex-wrap gap-2.5 mb-8"></div>
 
-            <p class="text-slate-600 text-base font-semibold">للتواصل والاستفسار (اتصال وواتساب):</p>
-            <p id="display-phone" class="text-2xl sm:text-3xl font-black text-athar-navy tracking-wide" dir="ltr">
-                +963998041690
-            </p>
-
-            <div class="pt-3 flex flex-wrap justify-start gap-3">
-                <a id="location-map-btn" href="https://maps.app.goo.gl/eryVzYArjZ1QXtzt6" target="_blank" rel="noopener noreferrer"
-                   class="inline-flex items-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition">
-                    افتح الخريطة
-                </a>
-                <a id="location-call-btn" href="tel:+963998041690"
-                   class="inline-flex items-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition">
-                    اتصل بنا
-                </a>
-                <a id="location-wa-btn" href="https://wa.me/963998041690" target="_blank" rel="noopener noreferrer"
-                   class="inline-flex items-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition">
-                    واتساب
-                </a>
-            </div>
+                    <!-- شبكة المنتجات -->
+                    <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                    <p id="store-empty" class="hidden text-slate-600 text-lg font-semibold py-6">
+                        لا توجد منتجات منشورة في هذا القسم حالياً.
+                    </p>
+                </div>
+            </section>
         </div>
-    </section>
 
-    <!-- ======================== 9. الفوتر ======================== -->
+        <!-- ========================================================================= -->
+        <!-- الصفحة 3: صفحة معرض الأعمال المستقلة                                       -->
+        <!-- ========================================================================= -->
+        <div id="page-portfolio" class="page-view hidden">
+            <section class="bg-athar-navy text-white py-12 sm:py-16">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="text-right space-y-2">
+                        <p class="text-cyan-300 text-sm font-bold">مشاريع أثر المنفذة</p>
+                        <h1 class="text-3xl sm:text-5xl font-black">معرض الأعمال</h1>
+                        <p class="text-cyan-100/90 font-semibold max-w-2xl">
+                            نماذج من أعمالنا في الطباعة، اللوحات الإعلانية، المناسبات، الديكورات الحديثة، والحدادة الإفرنجية.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <button type="button" onclick="navigateTo('store')"
+                                class="inline-flex items-center justify-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition cursor-pointer">
+                            تصفح المتجر
+                        </button>
+                        <button type="button" onclick="navigateTo('home')"
+                                class="inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white font-bold px-6 py-3 rounded-full border border-white/25 transition cursor-pointer">
+                            العودة للرئيسية
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="py-12 sm:py-16 bg-athar-bgLight min-h-[60vh]">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-right">
+                    <div id="portfolio-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                    <p id="portfolio-empty" class="text-slate-600 text-lg font-semibold py-6">
+                        ستظهر صور أعمالنا هنا قريباً.
+                    </p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ======================== الفوتر المشترك ======================== -->
     <footer class="bg-athar-navy text-white py-8">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
             <span class="text-lg sm:text-xl font-black tracking-wide">أثر | ATHAR</span>
@@ -474,6 +548,12 @@
             ]
         };
 
+        // قاعدة بيانات معرض الأعمال (أضف صور وعناوين أعمالك هنا)
+        const PORTFOLIO_DB = [
+            // مثال جاهز — أزل التعليق وعدل البيانات لإضافة عمل جديد:
+            // { title: 'لوحة محل تجاري', image: 'photo.jpg' }
+        ];
+
         const defaultData = {
             heroTitle: 'أثر، نطبع فكرتك لتبقى',
             heroSubtitle: 'طباعة وإعلان بجودة تترك أثراً.',
@@ -487,19 +567,66 @@
                 { title: 'الديكورات الحديثة', desc: 'تصاميم وتنفيذ ديكورات عصرية للمحلات والمكاتب.' },
                 { title: 'الحدادة الإفرنجية', desc: 'أعمال حديد مشغولة بدقة وأناقة تناسب الواجهات والمنازل.' }
             ],
-            portfolio: [],
+            portfolio: PORTFOLIO_DB,
             clients: []
         };
 
         let appData = {
             ...defaultData,
             services: defaultData.services.map(s => ({ ...s })),
-            portfolio: [],
+            portfolio: [...PORTFOLIO_DB],
             clients: []
         };
 
         let activeCategory = 'all';
         let cart = [];
+
+        // ======================== التنقل بين الصفحات المستقلة ========================
+        function navigateTo(pageName) {
+            const pages = ['home', 'store', 'portfolio'];
+            const target = pages.includes(pageName) ? pageName : 'home';
+
+            pages.forEach(p => {
+                const el = document.getElementById(`page-${p}`);
+                if (el) el.classList.toggle('hidden', p !== target);
+            });
+
+            document.querySelectorAll('.nav-item').forEach(link => {
+                link.classList.toggle('nav-link-active', link.getAttribute('data-nav') === target);
+            });
+
+            window.location.hash = target;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navigateToSection(sectionId) {
+            const homeEl = document.getElementById('page-home');
+            const wasHidden = homeEl.classList.contains('hidden');
+            if (wasHidden) {
+                navigateTo('home');
+            }
+            setTimeout(() => {
+                const targetEl = document.getElementById(sectionId);
+                if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
+            }, wasHidden ? 60 : 0);
+        }
+
+        function syncPageFromHash() {
+            const hash = (window.location.hash || '').replace('#', '');
+            if (hash === 'store' || hash === 'portfolio') {
+                navigateTo(hash);
+            } else if (['about', 'services', 'order', 'location', 'clients'].includes(hash)) {
+                navigateTo('home');
+                setTimeout(() => {
+                    const el = document.getElementById(hash);
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }, 60);
+            } else {
+                navigateTo('home');
+            }
+        }
+
+        window.addEventListener('hashchange', syncPageFromHash);
 
         function escapeHTML(str) {
             return String(str ?? '')
@@ -546,7 +673,7 @@
                                 desc: typeof s?.desc === 'string' ? s.desc : ''
                             }))
                             : defaultData.services.map(s => ({ ...s })),
-                        portfolio: Array.isArray(parsed.portfolio) ? parsed.portfolio : [],
+                        portfolio: Array.isArray(parsed.portfolio) && parsed.portfolio.length ? parsed.portfolio : [...PORTFOLIO_DB],
                         clients: Array.isArray(parsed.clients) ? parsed.clients : []
                     };
                 }
@@ -554,7 +681,7 @@
                 appData = {
                     ...defaultData,
                     services: defaultData.services.map(s => ({ ...s })),
-                    portfolio: [],
+                    portfolio: [...PORTFOLIO_DB],
                     clients: []
                 };
             }
@@ -573,9 +700,7 @@
         function saveCart() {
             try {
                 localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-            } catch (e) {
-                // تجاهل خطأ التخزين
-            }
+            } catch (e) {}
         }
 
         function getCleanPhone(phone) {
@@ -589,7 +714,6 @@
             reader.readAsDataURL(file);
         }
 
-        // ======================== معالجة الشعار الذكية ========================
         function applyLogoSrc(src) {
             const safeSrc = isSafeImageSrc(src) ? src.trim() : 'photo.jpg';
             document.querySelectorAll('.logo-wrapper').forEach(wrapper => {
@@ -664,7 +788,6 @@
             e.target.value = '';
         });
 
-        // ======================== عرض المتجر والسلة ========================
         function getCategoryLabel(catId) {
             const found = STORE_CATEGORIES.find(c => c.id === catId);
             return found ? found.label : 'منتج';
@@ -862,7 +985,6 @@
             showToast('جاري تحويلك إلى واتساب لتأكيد الطلب...');
         });
 
-        // ======================== عرض الموقع ========================
         function renderWebsite() {
             const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY);
             applyLogoSrc(savedLogo || 'photo.jpg');
@@ -944,7 +1066,6 @@
             `).join('');
         }
 
-        // ======================== نموذج واتساب ========================
         document.getElementById('order-form').addEventListener('submit', (e) => {
             e.preventDefault();
             const name = document.getElementById('order-name').value.trim();
@@ -963,10 +1084,10 @@
             showToast('جاري فتح واتساب لإرسال طلبك...');
         });
 
-        // تهيئة التشغيل
         loadData();
         loadCart();
         renderWebsite();
+        syncPageFromHash();
     </script>
 </body>
 </html>
