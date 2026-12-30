@@ -106,11 +106,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">اسم الحساب / المالك (Owner)</label>
-                        <input type="text" id="gh-owner" dir="ltr" placeholder="athar-group" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
+                        <input type="text" id="gh-owner" dir="ltr" value="Mominramadan" placeholder="Mominramadan" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">اسم المستودع (Repo)</label>
-                        <input type="text" id="gh-repo" dir="ltr" placeholder="athar-store" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
+                        <input type="text" id="gh-repo" dir="ltr" value="Athar.group" placeholder="Athar.group" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">الفرع (Branch)</label>
@@ -168,7 +168,7 @@
                         <h2 id="form-title" class="text-lg font-black text-athar-navy">إضافة منتج جديد</h2>
                         <button type="button" id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs font-bold text-slate-500 hover:text-athar-navy cursor-pointer">إلغاء التعديل</button>
                     </div>
-                    <form id="product-form" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <form id="product-form" novalidate class="grid grid-cols-1 md:grid-cols-12 gap-4">
                         <input type="hidden" id="prod-id">
                         <div class="md:col-span-4">
                             <label class="block text-xs font-bold text-slate-600 mb-1">القسم</label>
@@ -185,7 +185,7 @@
                         </div>
                         <div class="md:col-span-3">
                             <label class="block text-xs font-bold text-slate-600 mb-1">السعر</label>
-                            <input type="number" id="prod-price" required min="0" step="100" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold" dir="ltr">
+                            <input type="number" id="prod-price" min="0" step="any" inputmode="decimal" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold" dir="ltr">
                         </div>
                         <div class="md:col-span-12">
                             <label class="block text-xs font-bold text-slate-600 mb-1">الوصف والمواصفات</label>
@@ -388,6 +388,16 @@
             window._t = setTimeout(() => el.classList.add('hidden'), 2800);
         }
 
+        function parsePriceInput(raw) {
+            const normalized = String(raw ?? '')
+                .trim()
+                .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632))
+                .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776))
+                .replace(/,/g, '.');
+            const num = Number(normalized);
+            return Number.isFinite(num) && num >= 0 ? num : NaN;
+        }
+
         window.switchSection = function(name) {
             ['store', 'portfolio', 'clients'].forEach(sec => {
                 document.getElementById(`section-${sec}`).classList.toggle('hidden', sec !== name);
@@ -424,8 +434,8 @@
                 const raw = sessionStorage.getItem(GH_SESSION_KEY);
                 if (!raw) return;
                 const cfg = JSON.parse(raw);
-                document.getElementById('gh-owner').value = cfg.owner || '';
-                document.getElementById('gh-repo').value = cfg.repo || '';
+                if (cfg.owner) document.getElementById('gh-owner').value = cfg.owner;
+                if (cfg.repo) document.getElementById('gh-repo').value = cfg.repo;
                 document.getElementById('gh-branch').value = cfg.branch || 'main';
                 document.getElementById('gh-token').value = cfg.token || '';
                 if (cfg.owner && cfg.repo && cfg.token) {
@@ -648,13 +658,28 @@
 
         document.getElementById('product-form').addEventListener('submit', e => {
             e.preventDefault();
+            const title = document.getElementById('prod-title').value.trim();
+            if (!title) {
+                toast('أدخل اسم المنتج أولاً');
+                document.getElementById('prod-title').focus();
+                return;
+            }
+
+            const rawPrice = document.getElementById('prod-price').value;
+            const parsedPrice = rawPrice === '' ? 0 : parsePriceInput(rawPrice);
+            if (Number.isNaN(parsedPrice)) {
+                toast('أدخل سعراً رقمياً صحيحاً غير سالب');
+                document.getElementById('prod-price').focus();
+                return;
+            }
+
             const existingId = document.getElementById('prod-id').value;
             const urlVal = document.getElementById('prod-img-url').value.trim();
             const item = {
                 id: existingId || ('prod-' + Date.now()),
                 category: document.getElementById('prod-category').value,
-                title: document.getElementById('prod-title').value.trim(),
-                price: Number(document.getElementById('prod-price').value) || 0,
+                title,
+                price: parsedPrice,
                 desc: document.getElementById('prod-desc').value.trim(),
                 available: document.getElementById('prod-available').checked,
                 image: urlVal || currentImageData || 'photo.jpg'
@@ -691,6 +716,7 @@
         window.resetForm = function() {
             document.getElementById('product-form').reset();
             document.getElementById('prod-id').value = '';
+            document.getElementById('prod-price').value = '';
             document.getElementById('prod-available').checked = true;
             currentImageData = 'photo.jpg';
             document.getElementById('prod-img-preview').src = 'photo.jpg';
