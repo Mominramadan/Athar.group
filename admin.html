@@ -194,8 +194,8 @@
     <script>
         const AUTH_SESSION_KEY = 'athar_admin_auth_v1';
         const AUTH_SALT = 'athar_store_2027_salt';
-        // بصمة SHA-256 لبيانات الدخول المطلوبة (بدون تخزينها كنص صريح في الكود)
-        const EXPECTED_AUTH_DIGEST = '20c4674a2232c1910150750a6955354ae360d4245f8bc2e5c627b6796eb6836f';
+        // بصمة SHA-256 الصحيحة لبيانات الدخول (بدون تخزينها كنص صريح في الكود)
+        const EXPECTED_AUTH_DIGEST = 'dde044254181a872a211724f3c5e45efe8d998f6fae0bc08ada82f961a70e0e8';
 
         async function computeAuthDigest(user, pass) {
             const payload = new TextEncoder().encode(`${AUTH_SALT}:${user.trim()}:${pass}`);
