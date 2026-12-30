@@ -1,0 +1,20 @@
+{
+  "currency": "ل.س",
+  "shamCash": {
+    "code": "25e9aa3abdde974fa23ae61538c50f52",
+    "qrImage": "1000323837.jpg"
+  },
+  "products": [
+    {
+      "id": "prod-1798633059731",
+      "category": "boards",
+      "title": "لوحة جدارية",
+      "price": 1000,
+      "desc": "لوحة كنفاس مقاس 40*60 سنتيمتر",
+      "available": true,
+      "image": "photo.jpg"
+    }
+  ],
+  "portfolio": [],
+  "clients": []
+}
