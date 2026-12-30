@@ -56,9 +56,10 @@
             <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 class="text-xl sm:text-2xl font-black">لوحة إدارة متجر أثر | ATHAR</h1>
-                    <p class="text-xs text-cyan-200 font-semibold">إدارة الأقسام، المنتجات، الصور، وحالة التوفر</p>
+                    <p class="text-xs text-cyan-200 font-semibold">إدارة المتجر، معرض الأعمال، شعارات العملاء، والنشر التلقائي على GitHub</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="publish-gh-btn" onclick="publishStoreNow()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold px-4 py-2 rounded-full cursor-pointer shadow">نشر على GitHub</button>
                     <button type="button" onclick="exportJSON()" class="bg-athar-teal hover:bg-athar-tealLight text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full cursor-pointer">تصدير JSON</button>
                     <label class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full cursor-pointer">
                         استيراد JSON
@@ -73,7 +74,7 @@
 
         <main class="max-w-6xl w-full mx-auto px-4 py-8 space-y-8 flex-1">
             <!-- إحصائيات سريعة -->
-            <section class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <section class="grid grid-cols-2 sm:grid-cols-5 gap-4">
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
                     <p class="text-xs text-slate-500 font-bold">إجمالي المنتجات</p>
                     <p id="stat-total" class="text-2xl font-black text-athar-navy mt-1">0</p>
@@ -87,91 +88,200 @@
                     <p id="stat-unavailable" class="text-2xl font-black text-rose-600 mt-1">0</p>
                 </div>
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                    <p class="text-xs text-slate-500 font-bold">عدد الأقسام</p>
-                    <p class="text-2xl font-black text-athar-teal mt-1">4</p>
+                    <p class="text-xs text-slate-500 font-bold">معرض الأعمال</p>
+                    <p id="stat-portfolio" class="text-2xl font-black text-athar-teal mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <p class="text-xs text-slate-500 font-bold">شعارات العملاء</p>
+                    <p id="stat-clients" class="text-2xl font-black text-athar-navy mt-1">0</p>
                 </div>
             </section>
 
-            <!-- إعدادات المتجر وشام كاش -->
+            <!-- إعدادات النشر التلقائي (GitHub API) -->
             <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
-                <h2 class="text-lg font-black text-athar-navy">إعدادات المتجر والدفع (شام كاش)</h2>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-lg font-black text-athar-navy">ربط النشر التلقائي مع GitHub (ملف store.json)</h2>
+                    <span id="gh-status" class="text-xs font-bold text-slate-500">يُحفظ في الجلسة الحالية فقط</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">العملة</label>
-                        <input type="text" id="cfg-currency" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">اسم الحساب / المالك (Owner)</label>
+                        <input type="text" id="gh-owner" dir="ltr" placeholder="athar-group" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
                     </div>
-                    <div class="md:col-span-2">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">كود حساب شام كاش</label>
-                        <input type="text" id="cfg-shamcash-code" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">اسم المستودع (Repo)</label>
+                        <input type="text" id="gh-repo" dir="ltr" placeholder="athar-store" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">الفرع (Branch)</label>
+                        <input type="text" id="gh-branch" dir="ltr" value="main" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Fine-grained Token</label>
+                        <input type="password" id="gh-token" dir="ltr" placeholder="github_pat_..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-4 pt-1">
-                    <img id="cfg-qr-preview" src="1000323837.jpg" alt="QR" class="w-16 h-16 rounded-xl object-contain border border-slate-200 bg-white">
-                    <label class="bg-slate-100 hover:bg-slate-200 text-athar-navy text-xs font-extrabold px-4 py-2.5 rounded-xl cursor-pointer">
-                        تغيير صورة QR شام كاش
-                        <input type="file" id="cfg-qr-input" accept="image/*" class="hidden">
-                    </label>
-                    <button type="button" onclick="saveSettings()" class="mr-auto bg-athar-navy hover:bg-athar-teal text-white text-sm font-extrabold px-6 py-2.5 rounded-full cursor-pointer">حفظ الإعدادات</button>
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <p class="text-xs text-slate-500 font-semibold">يتطلب صلاحية Contents: Read and write على المستودع المحدد فقط.</p>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="saveGhConfig()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold px-5 py-2 rounded-full cursor-pointer">حفظ إعدادات الجلسة</button>
+                        <button type="button" onclick="publishStoreNow()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold px-5 py-2 rounded-full cursor-pointer">نشر الآن</button>
+                    </div>
                 </div>
             </section>
 
-            <!-- نموذج إضافة / تعديل منتج -->
-            <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-                <div class="flex items-center justify-between mb-4">
-                    <h2 id="form-title" class="text-lg font-black text-athar-navy">إضافة منتج جديد</h2>
-                    <button type="button" id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs font-bold text-slate-500 hover:text-athar-navy cursor-pointer">إلغاء التعديل</button>
-                </div>
-                <form id="product-form" class="grid grid-cols-1 md:grid-cols-12 gap-4">
-                    <input type="hidden" id="prod-id">
-                    <div class="md:col-span-4">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">القسم</label>
-                        <select id="prod-category" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold bg-white">
-                            <option value="printing">الطباعة</option>
-                            <option value="boards">لوحات</option>
-                            <option value="occasions">مناسبات</option>
-                            <option value="decor">ديكورات</option>
-                        </select>
-                    </div>
-                    <div class="md:col-span-5">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">اسم المنتج</label>
-                        <input type="text" id="prod-title" required placeholder="مثال: كروت شخصية (100 بطاقة)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold">
-                    </div>
-                    <div class="md:col-span-3">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">السعر</label>
-                        <input type="number" id="prod-price" required min="0" step="100" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold" dir="ltr">
-                    </div>
-                    <div class="md:col-span-12">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">الوصف والمواصفات</label>
-                        <textarea id="prod-desc" rows="2" placeholder="اكتب تفاصيل المنتج، المقاسات، أو الخامات..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold"></textarea>
-                    </div>
-                    <div class="md:col-span-6 flex items-center gap-3">
-                        <img id="prod-img-preview" src="photo.jpg" alt="معاينة" class="w-16 h-16 rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0">
-                        <div class="flex-1 space-y-1.5">
-                            <label class="inline-block bg-slate-100 hover:bg-slate-200 text-athar-navy text-xs font-extrabold px-3.5 py-2 rounded-xl cursor-pointer">
-                                رفع صورة من الجهاز
-                                <input type="file" id="prod-img-file" accept="image/*" class="hidden">
-                            </label>
-                            <input type="text" id="prod-img-url" placeholder="أو ضع رابط صورة مباشر (https://...)" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold">
+            <!-- تبويبات الأقسام الرئيسية في لوحة الإدارة -->
+            <div class="flex flex-wrap gap-2">
+                <button type="button" data-section-tab="store" onclick="switchSection('store')" class="px-5 py-2.5 rounded-full text-sm font-extrabold cursor-pointer transition bg-athar-navy text-white">المتجر والمنتجات</button>
+                <button type="button" data-section-tab="portfolio" onclick="switchSection('portfolio')" class="px-5 py-2.5 rounded-full text-sm font-extrabold cursor-pointer transition bg-white text-athar-navy border border-slate-200 hover:border-athar-teal">معرض الأعمال</button>
+                <button type="button" data-section-tab="clients" onclick="switchSection('clients')" class="px-5 py-2.5 rounded-full text-sm font-extrabold cursor-pointer transition bg-white text-athar-navy border border-slate-200 hover:border-athar-teal">شعارات العملاء</button>
+            </div>
+
+            <!-- ======================== قسم المتجر والمنتجات ======================== -->
+            <div id="section-store" class="space-y-8">
+                <!-- إعدادات المتجر وشام كاش -->
+                <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="text-lg font-black text-athar-navy">إعدادات المتجر والدفع (شام كاش)</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">العملة</label>
+                            <input type="text" id="cfg-currency" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">كود حساب شام كاش</label>
+                            <input type="text" id="cfg-shamcash-code" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
                         </div>
                     </div>
-                    <div class="md:col-span-6 flex flex-col justify-between gap-3">
-                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
-                            <input type="checkbox" id="prod-available" checked class="w-4 h-4 accent-emerald-600">
-                            <span class="text-sm font-extrabold text-athar-navy">المنتج متاح للطلب حالياً</span>
+                    <div class="flex flex-wrap items-center gap-4 pt-1">
+                        <img id="cfg-qr-preview" src="1000323837.jpg" alt="QR" class="w-16 h-16 rounded-xl object-contain border border-slate-200 bg-white">
+                        <label class="bg-slate-100 hover:bg-slate-200 text-athar-navy text-xs font-extrabold px-4 py-2.5 rounded-xl cursor-pointer">
+                            تغيير صورة QR شام كاش
+                            <input type="file" id="cfg-qr-input" accept="image/*" class="hidden">
                         </label>
-                        <button type="submit" class="w-full bg-athar-teal hover:bg-athar-tealLight text-white font-extrabold py-3 rounded-full shadow-md cursor-pointer">حفظ المنتج</button>
+                        <button type="button" onclick="saveSettings()" class="mr-auto bg-athar-navy hover:bg-athar-teal text-white text-sm font-extrabold px-6 py-2.5 rounded-full cursor-pointer">حفظ الإعدادات</button>
                     </div>
-                </form>
-            </section>
+                </section>
 
-            <!-- تبويبات الأقسام وقائمة المنتجات -->
-            <section class="space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div id="dept-tabs" class="flex flex-wrap gap-2"></div>
-                    <input type="text" id="admin-search" oninput="renderProducts()" placeholder="بحث سريع..." class="bg-white border border-slate-300 rounded-full px-4 py-2 text-sm font-semibold w-full sm:w-64">
-                </div>
-                <div id="products-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-            </section>
+                <!-- نموذج إضافة / تعديل منتج -->
+                <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 id="form-title" class="text-lg font-black text-athar-navy">إضافة منتج جديد</h2>
+                        <button type="button" id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs font-bold text-slate-500 hover:text-athar-navy cursor-pointer">إلغاء التعديل</button>
+                    </div>
+                    <form id="product-form" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <input type="hidden" id="prod-id">
+                        <div class="md:col-span-4">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">القسم</label>
+                            <select id="prod-category" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold bg-white">
+                                <option value="printing">الطباعة</option>
+                                <option value="boards">لوحات</option>
+                                <option value="occasions">مناسبات</option>
+                                <option value="decor">ديكورات</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-5">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">اسم المنتج</label>
+                            <input type="text" id="prod-title" required placeholder="مثال: كروت شخصية (100 بطاقة)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">السعر</label>
+                            <input type="number" id="prod-price" required min="0" step="100" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold" dir="ltr">
+                        </div>
+                        <div class="md:col-span-12">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">الوصف والمواصفات</label>
+                            <textarea id="prod-desc" rows="2" placeholder="اكتب تفاصيل المنتج، المقاسات، أو الخامات..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold"></textarea>
+                        </div>
+                        <div class="md:col-span-6 flex items-center gap-3">
+                            <img id="prod-img-preview" src="photo.jpg" alt="معاينة" class="w-16 h-16 rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0">
+                            <div class="flex-1 space-y-1.5">
+                                <label class="inline-block bg-slate-100 hover:bg-slate-200 text-athar-navy text-xs font-extrabold px-3.5 py-2 rounded-xl cursor-pointer">
+                                    رفع صورة من الجهاز
+                                    <input type="file" id="prod-img-file" accept="image/*" class="hidden">
+                                </label>
+                                <input type="text" id="prod-img-url" placeholder="أو ضع رابط صورة مباشر (https://...)" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold">
+                            </div>
+                        </div>
+                        <div class="md:col-span-6 flex flex-col justify-between gap-3">
+                            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+                                <input type="checkbox" id="prod-available" checked class="w-4 h-4 accent-emerald-600">
+                                <span class="text-sm font-extrabold text-athar-navy">المنتج متاح للطلب حالياً</span>
+                            </label>
+                            <button type="submit" class="w-full bg-athar-teal hover:bg-athar-tealLight text-white font-extrabold py-3 rounded-full shadow-md cursor-pointer">حفظ المنتج</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- تبويبات الأقسام وقائمة المنتجات -->
+                <section class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div id="dept-tabs" class="flex flex-wrap gap-2"></div>
+                        <input type="text" id="admin-search" oninput="renderProducts()" placeholder="بحث سريع..." class="bg-white border border-slate-300 rounded-full px-4 py-2 text-sm font-semibold w-full sm:w-64">
+                    </div>
+                    <div id="products-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </section>
+            </div>
+
+            <!-- ======================== قسم معرض الأعمال ======================== -->
+            <div id="section-portfolio" class="hidden space-y-6">
+                <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 id="portfolio-form-title" class="text-lg font-black text-athar-navy">إضافة عمل إلى معرض الأعمال</h2>
+                        <button type="button" id="cancel-portfolio-btn" onclick="resetPortfolioForm()" class="hidden text-xs font-bold text-slate-500 hover:text-athar-navy cursor-pointer">إلغاء التعديل</button>
+                    </div>
+                    <form id="portfolio-form" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <input type="hidden" id="port-id">
+                        <div class="md:col-span-5">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">عنوان العمل</label>
+                            <input type="text" id="port-title" required placeholder="مثال: هوية بصرية كاملة لمطعم" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+                        </div>
+                        <div class="md:col-span-7 flex items-center gap-3">
+                            <img id="port-img-preview" src="photo.jpg" alt="معاينة عمل" class="w-16 h-16 rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0">
+                            <div class="flex-1 space-y-1.5">
+                                <label class="inline-block bg-slate-100 hover:bg-slate-200 text-athar-navy text-xs font-extrabold px-3.5 py-2 rounded-xl cursor-pointer">
+                                    رفع صورة العمل
+                                    <input type="file" id="port-img-file" accept="image/*" class="hidden">
+                                </label>
+                                <input type="text" id="port-img-url" placeholder="أو ضع رابط صورة مباشر (https://...)" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold">
+                            </div>
+                        </div>
+                        <div class="md:col-span-12 flex justify-end">
+                            <button type="submit" class="bg-athar-teal hover:bg-athar-tealLight text-white font-extrabold px-8 py-3 rounded-full shadow-md cursor-pointer">حفظ العمل</button>
+                        </div>
+                    </form>
+                </section>
+                <div id="portfolio-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- ======================== قسم شعارات العملاء ======================== -->
+            <div id="section-clients" class="hidden space-y-6">
+                <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 id="client-form-title" class="text-lg font-black text-athar-navy">إضافة شعار عميل</h2>
+                        <button type="button" id="cancel-client-btn" onclick="resetClientForm()" class="hidden text-xs font-bold text-slate-500 hover:text-athar-navy cursor-pointer">إلغاء التعديل</button>
+                    </div>
+                    <form id="client-form" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <input type="hidden" id="client-id">
+                        <div class="md:col-span-5">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">اسم العميل (اختياري)</label>
+                            <input type="text" id="client-name" placeholder="مثال: شركة الشام" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+                        </div>
+                        <div class="md:col-span-7 flex items-center gap-3">
+                            <img id="client-img-preview" src="photo.jpg" alt="معاينة شعار" class="w-16 h-16 rounded-xl object-contain border border-slate-200 bg-white shrink-0">
+                            <div class="flex-1 space-y-1.5">
+                                <label class="inline-block bg-slate-100 hover:bg-slate-200 text-athar-navy text-xs font-extrabold px-3.5 py-2 rounded-xl cursor-pointer">
+                                    رفع شعار العميل
+                                    <input type="file" id="client-img-file" accept="image/*" class="hidden">
+                                </label>
+                                <input type="text" id="client-img-url" placeholder="أو ضع رابط شعار مباشر (https://...)" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold">
+                            </div>
+                        </div>
+                        <div class="md:col-span-12 flex justify-end">
+                            <button type="submit" class="bg-athar-teal hover:bg-athar-tealLight text-white font-extrabold px-8 py-3 rounded-full shadow-md cursor-pointer">حفظ الشعار</button>
+                        </div>
+                    </form>
+                </section>
+                <div id="clients-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+            </div>
         </main>
     </div>
 
@@ -194,8 +304,8 @@
     <script>
         const AUTH_SESSION_KEY = 'athar_admin_auth_v1';
         const AUTH_SALT = 'athar_store_2027_salt';
-        // بصمة SHA-256 الصحيحة لبيانات الدخول (بدون تخزينها كنص صريح في الكود)
         const EXPECTED_AUTH_DIGEST = 'dde044254181a872a211724f3c5e45efe8d998f6fae0bc08ada82f961a70e0e8';
+        const GH_SESSION_KEY = 'athar_gh_publish_cfg_v1';
 
         async function computeAuthDigest(user, pass) {
             const payload = new TextEncoder().encode(`${AUTH_SALT}:${user.trim()}:${pass}`);
@@ -207,9 +317,12 @@
             document.getElementById('auth-gate').classList.add('hidden');
             document.getElementById('admin-shell').classList.remove('hidden');
             loadDB();
+            loadGhConfig();
             renderTabs();
             updateStats();
             renderProducts();
+            renderPortfolioAdmin();
+            renderClientsAdmin();
         }
 
         document.getElementById('auth-form').addEventListener('submit', async e => {
@@ -255,21 +368,145 @@
                 { id: 'board-acrylic-shop', category: 'boards', title: 'لوحة واجهة أكريليك', desc: 'لوحة أنيقة للمحلات والمكاتب بتشطيب متقن.', price: 850000, available: true, image: 'photo.jpg' },
                 { id: 'occasion-welcome-stand', category: 'occasions', title: 'ستاند ترحيب مناسبات', desc: 'تصميم وطباعة مخصصة لحفلات الاستقبال والافتتاح.', price: 320000, available: true, image: 'photo.jpg' },
                 { id: 'decor-wall-panel', category: 'decor', title: 'لوحة جدارية حديثة', desc: 'قطعة ديكور عصرية للمنازل والمكاتب جاهزة للتركيب.', price: 450000, available: true, image: 'photo.jpg' }
-            ]
+            ],
+            portfolio: [],
+            clients: []
         };
 
         let db = JSON.parse(JSON.stringify(DEFAULT_DB));
         let activeTab = 'all';
         let currentImageData = 'photo.jpg';
         let currentQrData = '1000323837.jpg';
+        let currentPortfolioImg = 'photo.jpg';
+        let currentClientImg = 'photo.jpg';
 
         function toast(msg) {
             const el = document.getElementById('toast');
             el.textContent = msg;
             el.classList.remove('hidden');
             clearTimeout(window._t);
-            window._t = setTimeout(() => el.classList.add('hidden'), 2600);
+            window._t = setTimeout(() => el.classList.add('hidden'), 2800);
         }
+
+        window.switchSection = function(name) {
+            ['store', 'portfolio', 'clients'].forEach(sec => {
+                document.getElementById(`section-${sec}`).classList.toggle('hidden', sec !== name);
+            });
+            document.querySelectorAll('[data-section-tab]').forEach(btn => {
+                const active = btn.getAttribute('data-section-tab') === name;
+                btn.className = active
+                    ? 'px-5 py-2.5 rounded-full text-sm font-extrabold cursor-pointer transition bg-athar-navy text-white'
+                    : 'px-5 py-2.5 rounded-full text-sm font-extrabold cursor-pointer transition bg-white text-athar-navy border border-slate-200 hover:border-athar-teal';
+            });
+        };
+
+        function buildPublishBundle() {
+            return {
+                currency: db.currency,
+                shamCash: db.shamCash,
+                products: db.products,
+                portfolio: db.portfolio,
+                clients: db.clients
+            };
+        }
+
+        function getGhConfig() {
+            return {
+                owner: document.getElementById('gh-owner').value.trim(),
+                repo: document.getElementById('gh-repo').value.trim(),
+                branch: (document.getElementById('gh-branch').value.trim() || 'main'),
+                token: document.getElementById('gh-token').value.trim()
+            };
+        }
+
+        function loadGhConfig() {
+            try {
+                const raw = sessionStorage.getItem(GH_SESSION_KEY);
+                if (!raw) return;
+                const cfg = JSON.parse(raw);
+                document.getElementById('gh-owner').value = cfg.owner || '';
+                document.getElementById('gh-repo').value = cfg.repo || '';
+                document.getElementById('gh-branch').value = cfg.branch || 'main';
+                document.getElementById('gh-token').value = cfg.token || '';
+                if (cfg.owner && cfg.repo && cfg.token) {
+                    document.getElementById('gh-status').textContent = `جاهز للنشر: ${cfg.owner}/${cfg.repo} (${cfg.branch || 'main'})`;
+                }
+            } catch (e) {}
+        }
+
+        window.saveGhConfig = function() {
+            const cfg = getGhConfig();
+            if (!cfg.owner || !cfg.repo || !cfg.token) {
+                toast('أدخل Owner و Repo و Token أولاً');
+                return;
+            }
+            sessionStorage.setItem(GH_SESSION_KEY, JSON.stringify(cfg));
+            document.getElementById('gh-status').textContent = `جاهز للنشر: ${cfg.owner}/${cfg.repo} (${cfg.branch})`;
+            toast('تم حفظ إعدادات GitHub في الجلسة');
+        };
+
+        function toBase64Utf8(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            bytes.forEach(b => { bin += String.fromCharCode(b); });
+            return btoa(bin);
+        }
+
+        window.publishStoreNow = async function() {
+            const cfg = getGhConfig();
+            if (!cfg.owner || !cfg.repo || !cfg.token) {
+                toast('أدخل بيانات GitHub (Owner, Repo, Token) أولاً');
+                return;
+            }
+            const btn = document.getElementById('publish-gh-btn');
+            const statusEl = document.getElementById('gh-status');
+            btn.disabled = true;
+            btn.textContent = 'جاري النشر...';
+            statusEl.textContent = 'جاري رفع store.json إلى GitHub...';
+
+            try {
+                const base = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/store.json`;
+                const headers = {
+                    Authorization: `Bearer ${cfg.token}`,
+                    Accept: 'application/vnd.github+json',
+                    'Content-Type': 'application/json'
+                };
+
+                let sha;
+                const getRes = await fetch(`${base}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
+                if (getRes.ok) {
+                    const current = await getRes.json();
+                    sha = current.sha;
+                }
+
+                const payload = {
+                    message: `chore(store): sync store, portfolio & clients (${new Date().toISOString()})`,
+                    content: toBase64Utf8(JSON.stringify(buildPublishBundle(), null, 2)),
+                    branch: cfg.branch
+                };
+                if (sha) payload.sha = sha;
+
+                const putRes = await fetch(base, {
+                    method: 'PUT',
+                    headers,
+                    body: JSON.stringify(payload)
+                });
+                if (!putRes.ok) {
+                    const errData = await putRes.json().catch(() => ({}));
+                    throw new Error(errData.message || `HTTP ${putRes.status}`);
+                }
+
+                sessionStorage.setItem(GH_SESSION_KEY, JSON.stringify(cfg));
+                statusEl.textContent = `تم النشر بنجاح (${new Date().toLocaleTimeString('ar-SY')})`;
+                toast('تم نشر المتجر والأعمال والعملاء على GitHub');
+            } catch (err) {
+                statusEl.textContent = `فشل النشر: ${err.message}`;
+                toast('تعذر النشر — تحقق من التوكن والصلاحيات');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'نشر على GitHub';
+            }
+        };
 
         function loadDB() {
             try {
@@ -284,7 +521,9 @@
                         },
                         products: Array.isArray(parsed.products)
                             ? parsed.products.map(p => ({ ...p, available: p.available !== false }))
-                            : [...DEFAULT_DB.products]
+                            : [...DEFAULT_DB.products],
+                        portfolio: Array.isArray(parsed.portfolio) ? parsed.portfolio : [],
+                        clients: Array.isArray(parsed.clients) ? parsed.clients : []
                     };
                 }
             } catch (e) {}
@@ -294,10 +533,12 @@
             document.getElementById('cfg-qr-preview').src = currentQrData;
         }
 
-        function saveDB(msg = 'تم الحفظ ومزامنة المتجر تلقائياً') {
+        function saveDB(msg = 'تم الحفظ محلياً — اضغط نشر على GitHub لتحديث الموقع') {
             localStorage.setItem(DB_KEY, JSON.stringify(db));
             updateStats();
             renderProducts();
+            renderPortfolioAdmin();
+            renderClientsAdmin();
             toast(msg);
         }
 
@@ -307,6 +548,8 @@
             document.getElementById('stat-total').textContent = total;
             document.getElementById('stat-available').textContent = avail;
             document.getElementById('stat-unavailable').textContent = total - avail;
+            document.getElementById('stat-portfolio').textContent = (db.portfolio || []).length;
+            document.getElementById('stat-clients').textContent = (db.clients || []).length;
         }
 
         function renderTabs() {
@@ -354,10 +597,7 @@
 
         document.getElementById('prod-img-url').addEventListener('input', e => {
             const val = e.target.value.trim();
-            if (val) {
-                currentImageData = val;
-                document.getElementById('prod-img-preview').src = val;
-            }
+            if (val) { currentImageData = val; document.getElementById('prod-img-preview').src = val; }
         });
 
         document.getElementById('cfg-qr-input').addEventListener('change', e => {
@@ -367,6 +607,36 @@
                 currentQrData = dataUrl;
                 document.getElementById('cfg-qr-preview').src = dataUrl;
             });
+        });
+
+        document.getElementById('port-img-file').addEventListener('change', e => {
+            const f = e.target.files[0];
+            if (!f) return;
+            compressImage(f, 1000, dataUrl => {
+                currentPortfolioImg = dataUrl;
+                document.getElementById('port-img-preview').src = dataUrl;
+                document.getElementById('port-img-url').value = '';
+            });
+        });
+
+        document.getElementById('port-img-url').addEventListener('input', e => {
+            const val = e.target.value.trim();
+            if (val) { currentPortfolioImg = val; document.getElementById('port-img-preview').src = val; }
+        });
+
+        document.getElementById('client-img-file').addEventListener('change', e => {
+            const f = e.target.files[0];
+            if (!f) return;
+            compressImage(f, 600, dataUrl => {
+                currentClientImg = dataUrl;
+                document.getElementById('client-img-preview').src = dataUrl;
+                document.getElementById('client-img-url').value = '';
+            });
+        });
+
+        document.getElementById('client-img-url').addEventListener('input', e => {
+            const val = e.target.value.trim();
+            if (val) { currentClientImg = val; document.getElementById('client-img-preview').src = val; }
         });
 
         window.saveSettings = function() {
@@ -403,6 +673,7 @@
         window.editProduct = function(id) {
             const p = db.products.find(x => x.id === id);
             if (!p) return;
+            switchSection('store');
             document.getElementById('prod-id').value = p.id;
             document.getElementById('prod-category').value = p.category;
             document.getElementById('prod-title').value = p.title;
@@ -487,11 +758,143 @@
             }).join('');
         }
 
+        // ======================== إدارة معرض الأعمال ========================
+        document.getElementById('portfolio-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const existingId = document.getElementById('port-id').value;
+            const urlVal = document.getElementById('port-img-url').value.trim();
+            const item = {
+                id: existingId || ('port-' + Date.now()),
+                title: document.getElementById('port-title').value.trim(),
+                image: urlVal || currentPortfolioImg || 'photo.jpg'
+            };
+            if (existingId) {
+                const idx = db.portfolio.findIndex(x => x.id === existingId);
+                if (idx > -1) db.portfolio[idx] = item;
+            } else {
+                db.portfolio.unshift(item);
+            }
+            saveDB(existingId ? 'تم تحديث العمل' : 'تمت إضافة العمل إلى معرض الأعمال');
+            resetPortfolioForm();
+        });
+
+        window.editPortfolioItem = function(id) {
+            const item = db.portfolio.find(x => x.id === id);
+            if (!item) return;
+            document.getElementById('port-id').value = item.id;
+            document.getElementById('port-title').value = item.title || '';
+            currentPortfolioImg = item.image || 'photo.jpg';
+            document.getElementById('port-img-preview').src = currentPortfolioImg;
+            document.getElementById('port-img-url').value = /^https?:\/\//i.test(currentPortfolioImg) ? currentPortfolioImg : '';
+            document.getElementById('portfolio-form-title').textContent = 'تعديل العمل';
+            document.getElementById('cancel-portfolio-btn').classList.remove('hidden');
+        };
+
+        window.resetPortfolioForm = function() {
+            document.getElementById('portfolio-form').reset();
+            document.getElementById('port-id').value = '';
+            currentPortfolioImg = 'photo.jpg';
+            document.getElementById('port-img-preview').src = 'photo.jpg';
+            document.getElementById('portfolio-form-title').textContent = 'إضافة عمل إلى معرض الأعمال';
+            document.getElementById('cancel-portfolio-btn').classList.add('hidden');
+        };
+
+        window.deletePortfolioItem = function(id) {
+            if (!confirm('حذف هذا العمل من معرض الأعمال؟')) return;
+            db.portfolio = db.portfolio.filter(x => x.id !== id);
+            saveDB('تم حذف العمل');
+        };
+
+        function renderPortfolioAdmin() {
+            const wrap = document.getElementById('portfolio-list');
+            if (!db.portfolio.length) {
+                wrap.innerHTML = '<p class="col-span-full text-center text-slate-500 font-bold py-8">لا توجد أعمال مضافة بعد.</p>';
+                return;
+            }
+            wrap.innerHTML = db.portfolio.map(item => `
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
+                    <img src="${item.image || 'photo.jpg'}" alt="" class="w-full aspect-square object-cover bg-slate-100">
+                    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                        <h3 class="font-black text-athar-navy text-sm">${item.title || 'عمل أثر'}</h3>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="editPortfolioItem('${item.id}')" class="flex-1 text-xs font-extrabold py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-athar-navy cursor-pointer">تعديل</button>
+                            <button type="button" onclick="deletePortfolioItem('${item.id}')" class="text-xs font-extrabold px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer">حذف</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ======================== إدارة شعارات العملاء ========================
+        document.getElementById('client-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const existingId = document.getElementById('client-id').value;
+            const urlVal = document.getElementById('client-img-url').value.trim();
+            const item = {
+                id: existingId || ('client-' + Date.now()),
+                name: document.getElementById('client-name').value.trim(),
+                image: urlVal || currentClientImg || 'photo.jpg'
+            };
+            if (existingId) {
+                const idx = db.clients.findIndex(x => x.id === existingId);
+                if (idx > -1) db.clients[idx] = item;
+            } else {
+                db.clients.unshift(item);
+            }
+            saveDB(existingId ? 'تم تحديث الشعار' : 'تمت إضافة شعار العميل');
+            resetClientForm();
+        });
+
+        window.editClientItem = function(id) {
+            const item = db.clients.find(x => x.id === id);
+            if (!item) return;
+            document.getElementById('client-id').value = item.id;
+            document.getElementById('client-name').value = item.name || '';
+            currentClientImg = item.image || 'photo.jpg';
+            document.getElementById('client-img-preview').src = currentClientImg;
+            document.getElementById('client-img-url').value = /^https?:\/\//i.test(currentClientImg) ? currentClientImg : '';
+            document.getElementById('client-form-title').textContent = 'تعديل شعار العميل';
+            document.getElementById('cancel-client-btn').classList.remove('hidden');
+        };
+
+        window.resetClientForm = function() {
+            document.getElementById('client-form').reset();
+            document.getElementById('client-id').value = '';
+            currentClientImg = 'photo.jpg';
+            document.getElementById('client-img-preview').src = 'photo.jpg';
+            document.getElementById('client-form-title').textContent = 'إضافة شعار عميل';
+            document.getElementById('cancel-client-btn').classList.add('hidden');
+        };
+
+        window.deleteClientItem = function(id) {
+            if (!confirm('حذف شعار هذا العميل؟')) return;
+            db.clients = db.clients.filter(x => x.id !== id);
+            saveDB('تم حذف الشعار');
+        };
+
+        function renderClientsAdmin() {
+            const wrap = document.getElementById('clients-list');
+            if (!db.clients.length) {
+                wrap.innerHTML = '<p class="col-span-full text-center text-slate-500 font-bold py-8">لا توجد شعارات عملاء مضافة بعد.</p>';
+                return;
+            }
+            wrap.innerHTML = db.clients.map(item => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col items-center gap-3 text-center">
+                    <img src="${item.image || 'photo.jpg'}" alt="" class="w-20 h-20 object-contain bg-white rounded-xl border border-slate-100">
+                    <p class="text-xs font-extrabold text-athar-navy truncate w-full">${item.name || 'عميل'}</p>
+                    <div class="flex gap-1.5 w-full">
+                        <button type="button" onclick="editClientItem('${item.id}')" class="flex-1 text-xs font-extrabold py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-athar-navy cursor-pointer">تعديل</button>
+                        <button type="button" onclick="deleteClientItem('${item.id}')" class="text-xs font-extrabold px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer">حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
         window.exportJSON = function() {
-            const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify(buildPublishBundle(), null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = 'athar-store-db.json';
+            a.download = 'store.json';
             a.click();
         };
 
@@ -503,7 +906,12 @@
                 try {
                     const parsed = JSON.parse(ev.target.result);
                     if (!Array.isArray(parsed.products)) throw new Error();
-                    db = { ...DEFAULT_DB, ...parsed };
+                    db = {
+                        ...DEFAULT_DB,
+                        ...parsed,
+                        portfolio: Array.isArray(parsed.portfolio) ? parsed.portfolio : [],
+                        clients: Array.isArray(parsed.clients) ? parsed.clients : []
+                    };
                     currentQrData = db.shamCash?.qrImage || '1000323837.jpg';
                     document.getElementById('cfg-currency').value = db.currency;
                     document.getElementById('cfg-shamcash-code').value = db.shamCash?.code || '';
@@ -525,7 +933,11 @@
         };
 
         window.openCodeModal = function() {
-            document.getElementById('code-output').value = 'const STORE_DB = ' + JSON.stringify(db, null, 4) + ';';
+            document.getElementById('code-output').value = 'const STORE_DB = ' + JSON.stringify({
+                currency: db.currency,
+                shamCash: db.shamCash,
+                products: db.products
+            }, null, 4) + ';';
             document.getElementById('code-modal').classList.remove('hidden');
         };
 
