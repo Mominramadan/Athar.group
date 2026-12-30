@@ -86,7 +86,7 @@
         }
     </script>
 
-    <!-- GSAP + Lottie (للحركات الاحترافية والانيميشن) -->
+    <!-- GSAP + Lottie -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
@@ -178,6 +178,32 @@
         .fav-btn svg {
             transition: transform 0.25s ease, fill 0.25s ease, stroke 0.25s ease;
         }
+
+        .ath-wrap{position:relative}
+        .ath-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+        .ath-actions{display:flex;align-items:center;gap:8px}
+        .ath-tabs{order:3;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;font-weight:700}
+        .ath-tabs a{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;padding:8px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+        .ath-tabs a.nav-link-active{background:rgba(103,232,249,.14);border-color:#67e8f9}
+        .ath-tabs a::after,.ath-menu a::after{display:none!important}
+        .ath-tabs svg{width:20px;height:20px;flex-shrink:0;color:#67e8f9}
+        @media(min-width:640px){.ath-tabs{order:0;width:auto;display:flex;margin-inline-start:auto}.ath-tabs a{padding:8px 16px}}
+        .ath-btn{width:40px;height:40px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+        .ath-btn i{width:18px;height:2px;background:#fff;border-radius:2px;transition:.35s}
+        .ath-open .ath-btn{background:#0d7a94}
+        .ath-open .ath-btn i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+        .ath-open .ath-btn i:nth-child(2){opacity:0}
+        .ath-open .ath-btn i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+        .ath-menu{position:absolute;top:calc(100% + 12px);left:0;width:220px;padding:8px;border-radius:20px;background:#162a47;box-shadow:0 20px 40px -10px rgba(0,0,0,.5);font-weight:700;opacity:0;visibility:hidden;transform:translateY(-10px) scale(.92);transform-origin:top left;transition:.3s}
+        .ath-menu a{display:block;padding:11px 14px;border-radius:12px;opacity:0;transform:translateX(16px);transition:.3s}
+        .ath-menu a.nav-link-active{background:rgba(103,232,249,.12)}
+        .ath-open .ath-menu{opacity:1;visibility:visible;transform:none}
+        .ath-open .ath-menu a{opacity:1;transform:none}
+        .ath-open .ath-menu a:nth-child(2){transition-delay:.05s}
+        .ath-open .ath-menu a:nth-child(3){transition-delay:.1s}
+        .ath-open .ath-menu a:nth-child(4){transition-delay:.15s}
+        .ath-three{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px!important;max-width:28rem}
+        .ath-three a{justify-content:center;gap:4px!important;padding:12px 2px!important;font-size:14px;white-space:nowrap}
     </style>
 </head>
 
@@ -188,8 +214,8 @@
 
     <!-- ======================== 1. الهيدر المشترك ======================== -->
     <header class="bg-athar-navy text-white pt-4 pb-3 px-4 sm:px-6 lg:px-8 sticky top-0 z-30 shadow-lg shadow-athar-navy/20 backdrop-blur-md bg-athar-navy/95">
-        <div class="max-w-5xl mx-auto">
-            <div class="flex items-center justify-between gap-3">
+        <div class="max-w-5xl mx-auto ath-wrap">
+            <div class="ath-bar">
                 <!-- الشعار يمين -->
                 <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center shrink-0">
                     <div class="logo-wrapper flex items-center" data-variant="header">
@@ -197,16 +223,20 @@
                     </div>
                 </a>
 
-                <!-- الروابط -->
-                <nav class="flex flex-wrap items-center justify-end gap-3 sm:gap-5 text-sm sm:text-base font-bold">
-                    <a href="#home" data-nav="home" onclick="navigateTo('home'); return false;" class="nav-item hover:text-cyan-300 transition">الرئيسية</a>
-                    <a href="#about" data-nav="about" onclick="navigateToSection('about'); return false;" class="hover:text-cyan-300 transition">من نحن</a>
-                    <a href="#services" data-nav="services" onclick="navigateToSection('services'); return false;" class="hover:text-cyan-300 transition">خدماتنا</a>
-                    <a href="#store" data-nav="store" onclick="navigateTo('store'); return false;" class="nav-item hover:text-cyan-300 transition">المتجر</a>
-                    <a href="#portfolio" data-nav="portfolio" onclick="navigateTo('portfolio'); return false;" class="nav-item hover:text-cyan-300 transition">معرض الأعمال</a>
-                    <a href="#order" data-nav="order" onclick="navigateToSection('order'); return false;" class="hover:text-cyan-300 transition">اطلب الآن</a>
+                <!-- التبويبات الرئيسية -->
+                <div class="ath-tabs">
+                    <a href="#store" data-nav="store" onclick="navigateTo('store'); return false;" class="nav-item hover:text-cyan-300 transition">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10c0 3 4.5 3 4.5 0 0 3 4.5 3 4.5 0 0 3 4.5 3 4.5 0 0 3 4.5 3 4.5 0M10 20v-5h4v5"/></svg>
+                        <span>المتجر</span>
+                    </a>
+                    <a href="#portfolio" data-nav="portfolio" onclick="navigateTo('portfolio'); return false;" class="nav-item hover:text-cyan-300 transition">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zM3 17l5-5 4 4 3-3 6 6M15.5 8.5h.01"/></svg>
+                        <span>معرض الأعمال</span>
+                    </a>
+                </div>
 
-                    <!-- أيقونة الموقع فقط بتصميم أنيق -->
+                <!-- الإجراءات والقائمة -->
+                <div class="ath-actions">
                     <button type="button" onclick="navigateToSection('location')" title="موقعنا" aria-label="موقعنا"
                             class="icon-btn-pulse relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 hover:bg-athar-teal text-white border border-white/15 cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
@@ -215,7 +245,6 @@
                         </svg>
                     </button>
 
-                    <!-- أيقونة السلة فقط وبجانبها الرقم -->
                     <button type="button" onclick="openCartDrawer()" title="السلة" aria-label="السلة"
                             class="icon-btn-pulse relative inline-flex items-center gap-1.5 bg-athar-teal hover:bg-athar-tealLight text-white pl-2.5 pr-3 py-2 rounded-full shadow-md cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
@@ -223,8 +252,20 @@
                         </svg>
                         <span id="cart-count-badge" class="bg-white text-athar-navy text-xs font-black min-w-[20px] h-5 px-1.5 rounded-full inline-flex items-center justify-center">0</span>
                     </button>
-                </nav>
+
+                    <button type="button" class="ath-btn cursor-pointer" aria-label="القائمة">
+                        <i></i><i></i><i></i>
+                    </button>
+                </div>
             </div>
+
+            <!-- القائمة المنسدلة -->
+            <nav class="ath-menu">
+                <a href="#home" data-nav="home" onclick="navigateTo('home'); return false;" class="hover:text-cyan-300 transition">الرئيسية</a>
+                <a href="#about" data-nav="about" onclick="navigateToSection('about'); return false;" class="hover:text-cyan-300 transition">من نحن</a>
+                <a href="#services" data-nav="services" onclick="navigateToSection('services'); return false;" class="hover:text-cyan-300 transition">خدماتنا</a>
+                <a href="#order" data-nav="order" onclick="navigateToSection('order'); return false;" class="hover:text-cyan-300 transition">اطلب الآن</a>
+            </nav>
         </div>
     </header>
 
@@ -233,7 +274,6 @@
         <!-- الصفحة 1: صفحة المعلومات الرئيسية                                         -->
         <!-- ========================================================================= -->
         <div id="page-home" class="page-view">
-
             <!-- القسم الرئيسي (Hero) -->
             <section id="top" class="relative bg-athar-navy text-white pt-8 pb-24 sm:pt-12 sm:pb-32 overflow-hidden">
                 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center lg:text-right">
@@ -245,23 +285,8 @@
                             <p id="display-hero-subtitle" class="hero-stagger text-lg sm:text-xl text-cyan-100/90 font-semibold">
                                 طباعة وإعلان بجودة تترك أثراً.
                             </p>
-                            <div class="hero-stagger pt-4 flex flex-wrap gap-3 justify-center lg:justify-start">
-                                <a id="hero-whatsapp-btn" href="https://wa.me/963998041690" target="_blank" rel="noopener noreferrer"
-                                   class="inline-flex items-center justify-center bg-athar-teal hover:bg-athar-tealLight text-white font-bold text-base sm:text-lg px-8 py-3.5 rounded-full shadow-lg transition">
-                                    اطلب عبر واتساب
-                                </a>
-                                <button type="button" onclick="navigateTo('store')"
-                                        class="inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white font-bold text-base sm:text-lg px-7 py-3.5 rounded-full border border-white/25 transition cursor-pointer">
-                                    المتجر
-                                </button>
-                                <button type="button" onclick="navigateTo('portfolio')"
-                                        class="inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white font-bold text-base sm:text-lg px-7 py-3.5 rounded-full border border-white/25 transition cursor-pointer">
-                                    معرض الأعمال
-                                </button>
-                            </div>
                         </div>
 
-                        <!-- بطاقة الشعار المائلة -->
                         <div class="lg:col-span-5 flex justify-center pt-6 lg:pt-0">
                             <div class="hero-card-group relative w-60 h-60 sm:w-72 sm:h-72 flex items-center justify-center">
                                 <div class="absolute inset-0 bg-athar-teal rounded-3xl card-tilt-back shadow-2xl"></div>
@@ -275,7 +300,6 @@
                     </div>
                 </div>
 
-                <!-- الموجة السفلية -->
                 <div class="absolute bottom-0 left-0 right-0 w-full leading-none pointer-events-none">
                     <svg class="w-full h-12 sm:h-20" viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M0,45 C320,120 720,0 1440,65 L1440,120 L0,120 Z" fill="#0d7a94"></path>
@@ -382,7 +406,7 @@
                         +963998041690
                     </p>
 
-                    <div class="pt-3 flex flex-wrap justify-start gap-3">
+                    <div class="pt-3 flex flex-wrap justify-start gap-3 ath-three">
                         <a id="location-map-btn" href="https://maps.app.goo.gl/eryVzYArjZ1QXtzt6" target="_blank" rel="noopener noreferrer"
                            class="inline-flex items-center gap-2 bg-athar-teal hover:bg-athar-tealLight text-white font-bold px-6 py-3 rounded-full shadow-md transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -405,7 +429,7 @@
         </div>
 
         <!-- ========================================================================= -->
-        <!-- الصفحة 2: بوابة المتجر المستقلة (الأقسام فقط — كل قسم ينقل لصفحة مستقلة) -->
+        <!-- الصفحة 2: بوابة المتجر المستقلة                                           -->
         <!-- ========================================================================= -->
         <div id="page-store" class="page-view hidden">
             <section class="bg-athar-navy text-white py-12 sm:py-16">
@@ -435,14 +459,13 @@
 
             <section class="py-12 sm:py-16 bg-athar-bgLight min-h-[60vh]">
                 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <!-- بطاقات الأقسام فقط (بأسلوب عصري يحافظ على هوية أثر) -->
                     <div id="store-departments-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
                 </div>
             </section>
         </div>
 
         <!-- ========================================================================= -->
-        <!-- الصفحة 3: صفحة قسم مستقل داخل المتجر (مع شريط بحث سريع + سلة + تفاصيل) -->
+        <!-- الصفحة 3: صفحة قسم مستقل داخل المتجر                                      -->
         <!-- ========================================================================= -->
         <div id="page-category" class="page-view hidden">
             <section class="bg-athar-navy text-white py-10 sm:py-14">
@@ -469,7 +492,6 @@
 
             <section class="py-12 sm:py-16 bg-athar-bgLight min-h-[60vh]">
                 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-right">
-                    <!-- بحث سريع داخل القسم بأسلوب التطبيقات -->
                     <div class="mb-8 max-w-md">
                         <div class="relative">
                             <input type="text" id="category-search-input" oninput="renderCategoryProducts()" placeholder="ابحث داخل القسم..."
@@ -527,15 +549,13 @@
 
     <!-- ======================== الفوتر المشترك ======================== -->
     <footer class="bg-athar-navy text-white py-8">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-            <span class="text-lg sm:text-xl font-black tracking-wide">أثر | ATHAR</span>
-            <div class="logo-wrapper flex items-center select-none" data-variant="footer">
-                <img src="photo.jpg" alt="أثر | ATHAR" class="athar-logo-img h-14 w-auto object-contain rounded-lg" onerror="handleLogoError(this)">
-            </div>
+        <div class="text-center px-4 space-y-2">
+            <p class="text-lg font-black">أثر | ATHAR</p>
+            <p class="text-sm font-semibold text-cyan-100">جميع الحقوق محفوظة لدى مطبعة أثر 2027</p>
         </div>
     </footer>
 
-    <!-- ======================== نافذة تفاصيل المنتج (بأسلوب الصورة المرجعية) ======================== -->
+    <!-- ======================== نافذة تفاصيل المنتج ======================== -->
     <div id="product-modal-backdrop" onclick="closeProductModal()" class="fixed inset-0 bg-slate-950/65 z-50 hidden flex items-center justify-center p-4">
         <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-100">
             <div class="relative aspect-[4/3] bg-slate-100">
@@ -575,7 +595,6 @@
                 <span id="cart-total-price" dir="ltr">0</span>
             </div>
 
-            <!-- بيانات شام كاش -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 text-right">
                 <div class="flex items-center justify-between">
                     <span class="font-extrabold text-athar-navy text-sm">الدفع عبر شام كاش (ShamCash)</span>
@@ -621,38 +640,34 @@
         const FAV_STORAGE_KEY = 'athar_store_favs_v1';
 
         const STORE_DEPARTMENTS = [
-            {
-                id: 'printing',
-                title: 'الطباعة',
-                desc: 'كروت شخصية، بروشورات، فلايرات، ستيكرات وكل المطبوعات.',
-                icon: '🖨️'
-            },
-            {
-                id: 'boards',
-                title: 'لوحات',
-                desc: 'لوحات واجهات، أكريليك، بنرات وإعلانات خارجية.',
-                icon: '🪧'
-            },
-            {
-                id: 'occasions',
-                title: 'مناسبات',
-                desc: 'ستاندات ترحيب، دعوات، وتجهيزات حفلات وافتتاحات.',
-                icon: '🎉'
-            },
-            {
-                id: 'decor',
-                title: 'ديكورات',
-                desc: 'لوحات جدارية وتصاميم ديكور عصرية للمنازل والمكاتب.',
-                icon: '🖼️'
-            }
+            { id: 'printing', title: 'الطباعة', desc: 'كروت شخصية، بروشورات، فلايرات، ستيكرات وكل المطبوعات.', icon: '🖨️' },
+            { id: 'boards', title: 'لوحات', desc: 'لوحات واجهات، أكريليك، بنرات وإعلانات خارجية.', icon: '🪧' },
+            { id: 'occasions', title: 'مناسبات', desc: 'ستاندات ترحيب، دعوات، وتجهيزات حفلات وافتتاحات.', icon: '🎉' },
+            { id: 'decor', title: 'ديكورات', desc: 'لوحات جدارية وتصاميم ديكور عصرية للمنازل والمكاتب.', icon: '🖼️' }
         ];
 
-        // قاعدة البيانات المدمجة داخل الكود: عدّل المنتجات والصور والأسعار هنا مباشرة
+        const IMAGE_LINKS = {
+            logo: 'photo.jpg',
+            shamCashQr: '1000323837.jpg',
+            store: {
+                printCards100: 'photo.jpg',
+                printStickersA4: 'photo.jpg',
+                boardAcrylicShop: 'photo.jpg',
+                occasionWelcomeStand: 'photo.jpg',
+                decorWallPanel: 'photo.jpg'
+            },
+            portfolio: [],
+            clients: []
+        };
+
+        // =========================================================================
+        // [PASTE_STORE_DB_HERE] عند التعديل من admin.html الصق كود STORE_DB هنا:
+        // =========================================================================
         const STORE_DB = {
             currency: 'ل.س',
             shamCash: {
                 code: '25e9aa3abdde974fa23ae61538c50f52',
-                qrImage: '1000323837.jpg'
+                qrImage: IMAGE_LINKS.shamCashQr
             },
             products: [
                 {
@@ -661,7 +676,8 @@
                     title: 'كروت شخصية (100 بطاقة)',
                     desc: 'طباعة وجهين بجودة عالية مع سلوفان مطفي أو لامع.',
                     price: 150000,
-                    image: 'photo.jpg'
+                    available: true,
+                    image: IMAGE_LINKS.store.printCards100
                 },
                 {
                     id: 'print-stickers-a4',
@@ -669,7 +685,8 @@
                     title: 'ملصقات ستيكر (شيت)',
                     desc: 'مناسبة للمنتجات والعبوات وقابلة للقص حسب الشكل.',
                     price: 90000,
-                    image: 'photo.jpg'
+                    available: true,
+                    image: IMAGE_LINKS.store.printStickersA4
                 },
                 {
                     id: 'board-acrylic-shop',
@@ -677,7 +694,8 @@
                     title: 'لوحة واجهة أكريليك',
                     desc: 'لوحة أنيقة للمحلات والمكاتب بتشطيب متقن.',
                     price: 850000,
-                    image: 'photo.jpg'
+                    available: true,
+                    image: IMAGE_LINKS.store.boardAcrylicShop
                 },
                 {
                     id: 'occasion-welcome-stand',
@@ -685,7 +703,8 @@
                     title: 'ستاند ترحيب مناسبات',
                     desc: 'تصميم وطباعة مخصصة لحفلات الاستقبال والافتتاح.',
                     price: 320000,
-                    image: 'photo.jpg'
+                    available: true,
+                    image: IMAGE_LINKS.store.occasionWelcomeStand
                 },
                 {
                     id: 'decor-wall-panel',
@@ -693,13 +712,21 @@
                     title: 'لوحة جدارية حديثة',
                     desc: 'قطعة ديكور عصرية للمنازل والمكاتب جاهزة للتركيب.',
                     price: 450000,
-                    image: 'photo.jpg'
+                    available: true,
+                    image: IMAGE_LINKS.store.decorWallPanel
                 }
             ]
         };
 
-        // قاعدة بيانات معرض الأعمال
-        const PORTFOLIO_DB = [];
+        // قراءة تعديلات صفحة admin.html تلقائياً على نفس المتصفح
+        try {
+            const liveDb = JSON.parse(localStorage.getItem('athar_store_db_v1') || 'null');
+            if (liveDb && Array.isArray(liveDb.products)) {
+                STORE_DB.currency = liveDb.currency || STORE_DB.currency;
+                STORE_DB.shamCash = { ...STORE_DB.shamCash, ...(liveDb.shamCash || {}) };
+                STORE_DB.products = liveDb.products;
+            }
+        } catch (e) {}
 
         const defaultData = {
             heroTitle: 'أثر، نطبع فكرتك لتبقى',
@@ -714,43 +741,27 @@
                 { title: 'الديكورات الحديثة', desc: 'تصاميم وتنفيذ ديكورات عصرية للمحلات والمكاتب.' },
                 { title: 'الحدادة الإفرنجية', desc: 'أعمال حديد مشغولة بدقة وأناقة تناسب الواجهات والمنازل.' }
             ],
-            portfolio: PORTFOLIO_DB,
-            clients: []
+            portfolio: IMAGE_LINKS.portfolio,
+            clients: IMAGE_LINKS.clients
         };
 
         let appData = {
             ...defaultData,
             services: defaultData.services.map(s => ({ ...s })),
-            portfolio: [...PORTFOLIO_DB],
-            clients: []
+            portfolio: [...defaultData.portfolio],
+            clients: [...defaultData.clients]
         };
 
         let activeCategoryId = 'printing';
         let cart = [];
         let favorites = [];
+        let handledHash = window.location.hash;
 
-        // ======================== حركات GSAP الاحترافية ========================
         function initMotion() {
             if (!window.gsap) return;
             if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
-
-            gsap.from('.hero-stagger', {
-                y: 22,
-                opacity: 0,
-                duration: 0.75,
-                stagger: 0.12,
-                ease: 'power3.out',
-                clearProps: 'transform'
-            });
-
-            gsap.from('.hero-card-group', {
-                scale: 0.92,
-                opacity: 0,
-                duration: 0.85,
-                delay: 0.18,
-                ease: 'power3.out',
-                clearProps: 'transform'
-            });
+            gsap.from('.hero-stagger', { y: 22, opacity: 0, duration: 0.75, stagger: 0.12, ease: 'power3.out', clearProps: 'transform' });
+            gsap.from('.hero-card-group', { scale: 0.92, opacity: 0, duration: 0.85, delay: 0.18, ease: 'power3.out', clearProps: 'transform' });
         }
 
         function animatePageEnter(pageId) {
@@ -763,7 +774,6 @@
             }
         }
 
-        // ======================== التنقل بين الصفحات المستقلة ========================
         function navigateTo(pageName, categoryId = null) {
             const pages = ['home', 'store', 'category', 'portfolio'];
             const target = pages.includes(pageName) ? pageName : 'home';
@@ -778,13 +788,15 @@
                 if (el) el.classList.toggle('hidden', p !== target);
             });
 
-            document.querySelectorAll('.nav-item').forEach(link => {
+            document.querySelectorAll('[data-nav]').forEach(link => {
                 const nav = link.getAttribute('data-nav');
                 const isActive = nav === target || (target === 'category' && nav === 'store');
                 link.classList.toggle('nav-link-active', isActive);
             });
 
-            window.location.hash = target === 'category' ? `store/${activeCategoryId}` : target;
+            const nextHash = target === 'category' ? `#store/${activeCategoryId}` : `#${target}`;
+            handledHash = nextHash;
+            if (window.location.hash !== nextHash) window.location.hash = nextHash;
             window.scrollTo({ top: 0, behavior: 'smooth' });
             animatePageEnter(`page-${target}`);
         }
@@ -807,8 +819,7 @@
         function syncPageFromHash() {
             const hash = (window.location.hash || '').replace('#', '');
             if (hash.startsWith('store/')) {
-                const cat = hash.split('/')[1];
-                navigateTo('category', cat);
+                navigateTo('category', hash.split('/')[1]);
             } else if (hash === 'store' || hash === 'portfolio') {
                 navigateTo(hash);
             } else if (['about', 'services', 'order', 'location', 'clients'].includes(hash)) {
@@ -822,7 +833,12 @@
             }
         }
 
-        window.addEventListener('hashchange', syncPageFromHash);
+        window.addEventListener('hashchange', () => {
+            if (window.location.hash !== handledHash) {
+                handledHash = window.location.hash;
+                syncPageFromHash();
+            }
+        });
 
         function escapeHTML(str) {
             return String(str ?? '')
@@ -843,8 +859,13 @@
         }
 
         function formatPrice(amount) {
-            const num = Number(amount) || 0;
-            return `${num.toLocaleString('en-US')} ${STORE_DB.currency}`;
+            return `${(Number(amount) || 0).toLocaleString('en-US')} ${STORE_DB.currency}`;
+        }
+
+        function formatProductCount(count) {
+            if (count === 1) return 'منتج واحد';
+            if (count === 2) return 'منتجان';
+            return `${count} منتجات`;
         }
 
         function showToast(msg) {
@@ -870,8 +891,8 @@
                                 desc: typeof s?.desc === 'string' ? s.desc : ''
                             }))
                             : defaultData.services.map(s => ({ ...s })),
-                        portfolio: Array.isArray(parsed.portfolio) && parsed.portfolio.length ? parsed.portfolio : [...PORTFOLIO_DB],
-                        clients: Array.isArray(parsed.clients) ? parsed.clients : []
+                        portfolio: Array.isArray(parsed.portfolio) && parsed.portfolio.length ? parsed.portfolio : [...defaultData.portfolio],
+                        clients: Array.isArray(parsed.clients) ? parsed.clients : [...defaultData.clients]
                     };
                 }
             } catch (e) {}
@@ -913,7 +934,8 @@
         }
 
         function applyLogoSrc(src) {
-            const safeSrc = isSafeImageSrc(src) ? src.trim() : 'photo.jpg';
+            const fallbackLogo = isSafeImageSrc(IMAGE_LINKS.logo) ? IMAGE_LINKS.logo.trim() : 'photo.jpg';
+            const safeSrc = isSafeImageSrc(src) ? src.trim() : fallbackLogo;
             document.querySelectorAll('.logo-wrapper').forEach(wrapper => {
                 const variant = wrapper.getAttribute('data-variant');
                 const cls = variant === 'hero'
@@ -935,13 +957,14 @@
 
         window.handleLogoError = function (imgEl) {
             const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY);
+            const fallbackLogo = isSafeImageSrc(IMAGE_LINKS.logo) ? IMAGE_LINKS.logo.trim() : 'photo.jpg';
             const currentSrc = imgEl.getAttribute('src') || '';
             if (savedLogo && isSafeImageSrc(savedLogo) && currentSrc !== savedLogo.trim()) {
                 imgEl.src = savedLogo.trim();
                 return;
             }
-            if (currentSrc !== 'photo.jpg' && !savedLogo) {
-                imgEl.src = 'photo.jpg';
+            if (currentSrc !== fallbackLogo && !savedLogo) {
+                imgEl.src = fallbackLogo;
                 return;
             }
 
@@ -977,7 +1000,6 @@
             e.target.value = '';
         });
 
-        // ======================== عرض بوابة الأقسام فقط ========================
         function renderStoreDepartments() {
             const grid = document.getElementById('store-departments-grid');
             grid.innerHTML = STORE_DEPARTMENTS.map(dept => {
@@ -990,7 +1012,7 @@
                                 ${escapeHTML(dept.icon)}
                             </span>
                             <span class="text-xs font-extrabold text-athar-teal bg-cyan-50 px-3 py-1 rounded-full">
-                                ${count} منتجات
+                                ${escapeHTML(formatProductCount(count))}
                             </span>
                         </div>
                         <div class="space-y-1.5">
@@ -1006,7 +1028,6 @@
             }).join('');
         }
 
-        // ======================== صفحة القسم المستقلة ========================
         function renderCategoryPage() {
             const dept = STORE_DEPARTMENTS.find(d => d.id === activeCategoryId) || STORE_DEPARTMENTS[0];
             document.getElementById('category-page-title').textContent = dept.title;
@@ -1020,6 +1041,7 @@
             const q = (document.getElementById('category-search-input')?.value || '').trim().toLowerCase();
             const grid = document.getElementById('category-products-grid');
             const empty = document.getElementById('category-empty');
+            const fallbackImg = isSafeImageSrc(IMAGE_LINKS.logo) ? IMAGE_LINKS.logo.trim() : 'photo.jpg';
 
             const items = STORE_DB.products.filter(p =>
                 p.category === activeCategoryId &&
@@ -1034,12 +1056,16 @@
             empty.classList.add('hidden');
 
             grid.innerHTML = items.map(item => {
-                const imgSrc = isSafeImageSrc(item.image) ? item.image.trim() : 'photo.jpg';
+                const imgSrc = isSafeImageSrc(item.image) ? item.image.trim() : fallbackImg;
                 const isFav = favorites.includes(item.id);
+                const isAvail = item.available !== false;
                 return `
                     <div class="app-card overflow-hidden flex flex-col">
                         <div class="relative aspect-square bg-slate-100 overflow-hidden cursor-pointer" onclick="openProductModal('${escapeHTML(item.id)}')">
-                            <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                            <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover hover:scale-105 transition duration-500 ${isAvail ? '' : 'opacity-65 grayscale-[30%]'}">
+                            <span class="absolute top-3 right-3 text-xs font-extrabold px-2.5 py-1 rounded-full shadow-sm ${isAvail ? 'bg-emerald-500 text-white' : 'bg-rose-600 text-white'}">
+                                ${isAvail ? 'متاح' : 'غير متاح'}
+                            </span>
                             <button type="button" onclick="event.stopPropagation(); toggleFavorite('${escapeHTML(item.id)}')"
                                     aria-label="مفضلة"
                                     class="fav-btn ${isFav ? 'active' : ''} absolute top-3 left-3 w-10 h-10 rounded-full bg-white/90 shadow-md flex items-center justify-center cursor-pointer">
@@ -1055,9 +1081,9 @@
                             </div>
                             <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
                                 <span class="text-base font-black text-athar-navy" dir="ltr">${escapeHTML(formatPrice(item.price))}</span>
-                                <button type="button" onclick="addToCart('${escapeHTML(item.id)}')"
-                                        class="bg-athar-teal hover:bg-athar-tealLight text-white text-sm font-extrabold px-4 py-2 rounded-full transition cursor-pointer">
-                                    أضف للسلة
+                                <button type="button" ${isAvail ? `onclick="addToCart('${escapeHTML(item.id)}')"` : 'disabled'}
+                                        class="${isAvail ? 'bg-athar-teal hover:bg-athar-tealLight cursor-pointer' : 'bg-slate-300 cursor-not-allowed'} text-white text-sm font-extrabold px-4 py-2 rounded-full transition">
+                                    ${isAvail ? 'أضف للسلة' : 'غير متاح'}
                                 </button>
                             </div>
                         </div>
@@ -1067,11 +1093,8 @@
         };
 
         window.toggleFavorite = function (productId) {
-            if (favorites.includes(productId)) {
-                favorites = favorites.filter(id => id !== productId);
-            } else {
-                favorites.push(productId);
-            }
+            if (favorites.includes(productId)) favorites = favorites.filter(id => id !== productId);
+            else favorites.push(productId);
             saveFavorites();
             renderCategoryProducts();
         };
@@ -1080,16 +1103,30 @@
             const product = STORE_DB.products.find(p => p.id === productId);
             if (!product) return;
             const dept = STORE_DEPARTMENTS.find(d => d.id === product.category);
-            document.getElementById('modal-product-img').src = isSafeImageSrc(product.image) ? product.image.trim() : 'photo.jpg';
+            const fallbackImg = isSafeImageSrc(IMAGE_LINKS.logo) ? IMAGE_LINKS.logo.trim() : 'photo.jpg';
+            const isAvail = product.available !== false;
+
+            document.getElementById('modal-product-img').src = isSafeImageSrc(product.image) ? product.image.trim() : fallbackImg;
             document.getElementById('modal-product-cat').textContent = dept ? dept.title : '';
             document.getElementById('modal-product-title').textContent = product.title;
             document.getElementById('modal-product-price').textContent = formatPrice(product.price);
             document.getElementById('modal-product-desc').textContent = product.desc || '';
+
             const btn = document.getElementById('modal-add-cart-btn');
-            btn.onclick = () => {
-                addToCart(product.id);
-                closeProductModal();
-            };
+            if (isAvail) {
+                btn.disabled = false;
+                btn.textContent = 'أضف إلى السلة';
+                btn.className = 'w-full bg-athar-navy hover:bg-athar-teal text-white font-extrabold py-3.5 rounded-full shadow-lg transition cursor-pointer';
+                btn.onclick = () => {
+                    addToCart(product.id);
+                    closeProductModal();
+                };
+            } else {
+                btn.disabled = true;
+                btn.textContent = 'غير متاح حالياً';
+                btn.className = 'w-full bg-slate-300 text-white font-extrabold py-3.5 rounded-full cursor-not-allowed';
+                btn.onclick = null;
+            }
             document.getElementById('product-modal-backdrop').classList.remove('hidden');
         };
 
@@ -1097,10 +1134,13 @@
             document.getElementById('product-modal-backdrop').classList.add('hidden');
         };
 
-        // ======================== السلة والدفع عبر شام كاش ========================
         window.addToCart = function (productId) {
             const product = STORE_DB.products.find(p => p.id === productId);
             if (!product) return;
+            if (product.available === false) {
+                showToast('هذا المنتج غير متاح حالياً.');
+                return;
+            }
             const existing = cart.find(c => c.id === productId);
             if (existing) existing.qty += 1;
             else cart.push({ id: product.id, qty: 1 });
@@ -1134,6 +1174,7 @@
 
             const list = document.getElementById('cart-items-list');
             const totalEl = document.getElementById('cart-total-price');
+            const fallbackImg = isSafeImageSrc(IMAGE_LINKS.logo) ? IMAGE_LINKS.logo.trim() : 'photo.jpg';
 
             if (cart.length === 0) {
                 list.innerHTML = '<p class="text-slate-500 font-semibold text-center py-10">سلة الشراء فارغة حالياً.</p>';
@@ -1147,7 +1188,7 @@
                 if (!product) return '';
                 const lineTotal = (Number(product.price) || 0) * entry.qty;
                 totalPrice += lineTotal;
-                const imgSrc = isSafeImageSrc(product.image) ? product.image.trim() : 'photo.jpg';
+                const imgSrc = isSafeImageSrc(product.image) ? product.image.trim() : fallbackImg;
 
                 return `
                     <div class="flex items-center gap-3 bg-slate-50 rounded-2xl p-3 border border-slate-200 text-right">
@@ -1222,7 +1263,7 @@
 
         function renderWebsite() {
             const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY);
-            applyLogoSrc(savedLogo || 'photo.jpg');
+            applyLogoSrc(savedLogo || IMAGE_LINKS.logo || 'photo.jpg');
 
             document.getElementById('display-hero-title').textContent = appData.heroTitle;
             document.getElementById('display-hero-subtitle').textContent = appData.heroSubtitle;
@@ -1236,13 +1277,11 @@
             }
 
             const cleanPhone = getCleanPhone(appData.phone);
-            document.getElementById('hero-whatsapp-btn').href = `https://wa.me/${cleanPhone}`;
             document.getElementById('location-wa-btn').href = `https://wa.me/${cleanPhone}`;
             document.getElementById('location-call-btn').href = `tel:${appData.phone}`;
 
             const mapUrl = (appData.mapUrl || '').trim();
-            const safeMapUrl = /^https?:\/\//i.test(mapUrl) ? mapUrl : 'https://maps.app.goo.gl/eryVzYArjZ1QXtzt6';
-            document.getElementById('location-map-btn').href = safeMapUrl;
+            document.getElementById('location-map-btn').href = /^https?:\/\//i.test(mapUrl) ? mapUrl : 'https://maps.app.goo.gl/eryVzYArjZ1QXtzt6';
 
             renderServices();
             renderStoreDepartments();
@@ -1253,8 +1292,7 @@
         }
 
         function renderServices() {
-            const grid = document.getElementById('services-grid');
-            grid.innerHTML = appData.services.map(s => `
+            document.getElementById('services-grid').innerHTML = appData.services.map(s => `
                 <div class="app-card border-t-4 border-t-athar-teal p-6 text-right">
                     <h3 class="text-xl font-extrabold text-athar-navy mb-2">${escapeHTML(s.title)}</h3>
                     <p class="text-slate-600 leading-relaxed text-sm sm:text-base">${escapeHTML(s.desc)}</p>
@@ -1319,6 +1357,19 @@
             showToast('جاري فتح واتساب لإرسال طلبك...');
         });
 
+        (function initMenu() {
+            const wrap = document.querySelector('header .ath-wrap');
+            const btn = document.querySelector('header .ath-btn');
+            const menu = document.querySelector('header .ath-menu');
+            if (!wrap || !btn || !menu) return;
+            btn.addEventListener('click', () => wrap.classList.toggle('ath-open'));
+            document.addEventListener('click', e => {
+                if (!btn.contains(e.target) && (!menu.contains(e.target) || e.target.closest('a'))) {
+                    wrap.classList.remove('ath-open');
+                }
+            });
+        })();
+
         loadData();
         loadCart();
         loadFavorites();
@@ -1326,99 +1377,5 @@
         syncPageFromHash();
         initMotion();
     </script>
-<style>
-.ath-wrap{position:relative}
-.ath-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-.ath-actions{display:flex;align-items:center;gap:8px}
-.ath-tabs{order:3;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;font-weight:700}
-.ath-tabs a{text-align:center;padding:8px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
-.ath-tabs a.nav-link-active{background:rgba(103,232,249,.14);border-color:#67e8f9}
-.ath-tabs a::after,.ath-menu a::after{display:none!important}
-@media(min-width:640px){.ath-tabs{order:0;width:auto;display:flex;margin-inline-start:auto}.ath-tabs a{padding:8px 16px}}
-.ath-btn{width:40px;height:40px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.ath-btn i{width:18px;height:2px;background:#fff;border-radius:2px;transition:.35s}
-.ath-open .ath-btn{background:#0d7a94}
-.ath-open .ath-btn i:nth-child(1){transform:translateY(6px) rotate(45deg)}
-.ath-open .ath-btn i:nth-child(2){opacity:0}
-.ath-open .ath-btn i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
-.ath-menu{position:absolute;top:calc(100% + 12px);left:0;width:220px;padding:8px;border-radius:20px;background:#162a47;box-shadow:0 20px 40px -10px rgba(0,0,0,.5);font-weight:700;opacity:0;visibility:hidden;transform:translateY(-10px) scale(.92);transform-origin:top left;transition:.3s}
-.ath-menu a{display:block;padding:11px 14px;border-radius:12px;opacity:0;transform:translateX(16px);transition:.3s}
-.ath-menu a.nav-link-active{background:rgba(103,232,249,.12)}
-.ath-open .ath-menu{opacity:1;visibility:visible;transform:none}
-.ath-open .ath-menu a{opacity:1;transform:none}
-.ath-open .ath-menu a:nth-child(2){transition-delay:.05s}
-.ath-open .ath-menu a:nth-child(3){transition-delay:.1s}
-.ath-open .ath-menu a:nth-child(4){transition-delay:.15s}
-.ath-three{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px!important;max-width:28rem}
-.ath-three a{justify-content:center;gap:4px!important;padding:12px 2px!important;font-size:14px;white-space:nowrap}
-</style>
-<script>
-(function () {
-  const $ = s => document.querySelector(s);
-  const make = (tag, cls) => Object.assign(document.createElement(tag), { className: cls });
-
-  /* 1) الشريط العلوي */
-  const nav = $('header nav'), row = nav.parentElement, wrap = row.parentElement;
-  const tabs = make('div', 'ath-tabs'), actions = make('div', 'ath-actions');
-  const menu = make('nav', 'ath-menu'), btn = make('button', 'ath-btn');
-  btn.type = 'button';
-  btn.setAttribute('aria-label', 'القائمة');
-  btn.innerHTML = '<i></i><i></i><i></i>';
-  const link = n => nav.querySelector('a[data-nav="' + n + '"]');
-  ['store', 'portfolio'].forEach(n => tabs.appendChild(link(n)));
-  ['home', 'about', 'services', 'order'].forEach(n => menu.appendChild(link(n)));
-  nav.querySelectorAll('button').forEach(b => actions.appendChild(b));
-  actions.appendChild(btn);
-  nav.remove();
-  row.className = 'ath-bar';
-  row.append(tabs, actions);
-  wrap.classList.add('ath-wrap');
-  wrap.appendChild(menu);
-  btn.onclick = () => wrap.classList.toggle('ath-open');
-  document.addEventListener('click', e => {
-    if (!btn.contains(e.target) && (!menu.contains(e.target) || e.target.closest('a')))
-      wrap.classList.remove('ath-open');
-  });
-
-  /* 2) أزرار التواصل بجانب بعضها */
-  $('#location-map-btn').parentElement.classList.add('ath-three');
-
-  /* 3) أسفل الصفحة بدون شعار */
-  $('footer').innerHTML = '<div class="text-center px-4 space-y-2"><p class="text-lg font-black">أثر | ATHAR</p><p class="text-sm font-semibold text-cyan-100">جميع الحقوق محفوظة لدى مطبعة أثر 2027</p></div>';
-
-  /* 4) إصلاح الروابط المباشرة وتكرار التنقل */
-  let handled = location.hash;
-  const go = window.navigateTo;
-  window.navigateTo = (...args) => { go(...args); handled = location.hash; };
-  window.removeEventListener('hashchange', syncPageFromHash);
-  window.addEventListener('hashchange', () => {
-    if (location.hash !== handled) { handled = location.hash; syncPageFromHash(); }
-  });
-
-  /* 5) صيغة عدد المنتجات */
-  document.querySelectorAll('#store-departments-grid span').forEach(s => {
-    const t = s.textContent.trim();
-    if (t === '1 منتجات') s.textContent = 'منتج واحد';
-    if (t === '2 منتجات') s.textContent = 'منتجان';
-  });
-})();
-</script>
-<style>
-.ath-tabs a{display:flex;align-items:center;justify-content:center;gap:8px}
-.ath-tabs svg{width:20px;height:20px;flex-shrink:0;color:#67e8f9}
-</style>
-<script>
-(function () {
-  /* حذف الأزرار الثلاثة تحت "طباعة وإعلان" */
-  document.getElementById('hero-whatsapp-btn')?.parentElement.remove();
-
-  /* أيقونات المتجر ومعرض الأعمال */
-  const icon = d => '<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="' + d + '"/></svg>';
-  const add = (name, d) => document.querySelector('.ath-tabs a[data-nav="' + name + '"]')?.insertAdjacentHTML('afterbegin', icon(d));
-
-  add('store', 'M4 10v10h16V10M3 10l2-6h14l2 6M3 10c0 3 4.5 3 4.5 0 0 3 4.5 3 4.5 0 0 3 4.5 3 4.5 0 0 3 4.5 3 4.5 0M10 20v-5h4v5');
-  add('portfolio', 'M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zM3 17l5-5 4 4 3-3 6 6M15.5 8.5h.01');
-})();
-</script>
 </body>
 </html>
