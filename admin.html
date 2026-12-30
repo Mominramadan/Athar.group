@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة متجر أثر | ATHAR Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+                    colors: {
+                        athar: { navy: '#0b2545', navyCard: '#162a47', teal: '#0d7a94', tealLight: '#1393b0', bgLight: '#f4f7fa' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; background: #f4f7fa; color: #0b2545; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <header class="bg-athar-navy text-white sticky top-0 z-30 shadow-md">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black">لوحة إدارة متجر أثر | ATHAR</h1>
+                <p class="text-xs text-cyan-200 font-semibold">إدارة الأقسام، المنتجات، الصور، وحالة التوفر</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="exportJSON()" class="bg-athar-teal hover:bg-athar-tealLight text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full cursor-pointer">تصدير JSON</button>
+                <label class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full cursor-pointer">
+                    استيراد JSON
+                    <input type="file" id="import-json-input" accept="application/json" class="hidden">
+                </label>
+                <button type="button" onclick="openCodeModal()" class="bg-cyan-400 text-athar-navy text-xs sm:text-sm font-extrabold px-4 py-2 rounded-full cursor-pointer">نسخ STORE_DB</button>
+                <button type="button" onclick="resetDefaults()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full cursor-pointer">استعادة الافتراضي</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 py-8 space-y-8 flex-1">
+        <!-- إحصائيات سريعة -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                <p class="text-xs text-slate-500 font-bold">إجمالي المنتجات</p>
+                <p id="stat-total" class="text-2xl font-black text-athar-navy mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                <p class="text-xs text-slate-500 font-bold">المنتجات المتاحة</p>
+                <p id="stat-available" class="text-2xl font-black text-emerald-600 mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                <p class="text-xs text-slate-500 font-bold">غير متاح</p>
+                <p id="stat-unavailable" class="text-2xl font-black text-rose-600 mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                <p class="text-xs text-slate-500 font-bold">عدد الأقسام</p>
+                <p class="text-2xl font-black text-athar-teal mt-1">4</p>
+            </div>
+        </section>
+
+        <!-- إعدادات المتجر وشام كاش -->
+        <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h2 class="text-lg font-black text-athar-navy">إعدادات المتجر والدفع (شام كاش)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">العملة</label>
+                    <input type="text" id="cfg-currency" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">كود حساب شام كاش</label>
+                    <input type="text" id="cfg-shamcash-code" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+                <img id="cfg-qr-preview" src="1000323837.jpg" alt="QR" class="w-16 h-16 rounded-xl object-contain border border-slate-200 bg-white">
+                <label class="bg-slate-100 hover:bg-slate-200 text-athar-navy text-xs font-extrabold px-4 py-2.5 rounded-xl cursor-pointer">
+                    تغيير صورة QR شام كاش
+                    <input type="file" id="cfg-qr-input" accept="image/*" class="hidden">
+                </label>
+                <button type="button" onclick="saveSettings()" class="mr-auto bg-athar-navy hover:bg-athar-teal text-white text-sm font-extrabold px-6 py-2.5 rounded-full cursor-pointer">حفظ الإعدادات</button>
+            </div>
+        </section>
+
+        <!-- نموذج إضافة / تعديل منتج -->
+        <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="form-title" class="text-lg font-black text-athar-navy">إضافة منتج جديد</h2>
+                <button type="button" id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs font-bold text-slate-500 hover:text-athar-navy cursor-pointer">إلغاء التعديل</button>
+            </div>
+            <form id="product-form" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                <input type="hidden" id="prod-id">
+                <div class="md:col-span-4">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">القسم</label>
+                    <select id="prod-category" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold bg-white">
+                        <option value="printing">الطباعة</option>
+                        <option value="boards">لوحات</option>
+                        <option value="occasions">مناسبات</option>
+                        <option value="decor">ديكورات</option>
+                    </select>
+                </div>
+                <div class="md:col-span-5">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">اسم المنتج</label>
+                    <input type="text" id="prod-title" required placeholder="مثال: كروت شخصية (100 بطاقة)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+                </div>
+                <div class="md:col-span-3">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">السعر</label>
+                    <input type="number" id="prod-price" required min="0" step="100" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold" dir="ltr">
+                </div>
+                <div class="md:col-span-12">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">الوصف والمواصفات</label>
+                    <textarea id="prod-desc" rows="2" placeholder="اكتب تفاصيل المنتج، المقاسات، أو الخامات..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold"></textarea>
+                </div>
+                <div class="md:col-span-6 flex items-center gap-3">
+                    <img id="prod-img-preview" src="photo.jpg" alt="معاينة" class="w-16 h-16 rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0">
+                    <div class="flex-1 space-y-1.5">
+                        <label class="inline-block bg-slate-100 hover:bg-slate-200 text-athar-navy text-xs font-extrabold px-3.5 py-2 rounded-xl cursor-pointer">
+                            رفع صورة من الجهاز
+                            <input type="file" id="prod-img-file" accept="image/*" class="hidden">
+                        </label>
+                        <input type="text" id="prod-img-url" placeholder="أو ضع رابط صورة مباشر (https://...)" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold">
+                    </div>
+                </div>
+                <div class="md:col-span-6 flex flex-col justify-between gap-3">
+                    <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+                        <input type="checkbox" id="prod-available" checked class="w-4 h-4 accent-emerald-600">
+                        <span class="text-sm font-extrabold text-athar-navy">المنتج متاح للطلب حالياً</span>
+                    </label>
+                    <button type="submit" class="w-full bg-athar-teal hover:bg-athar-tealLight text-white font-extrabold py-3 rounded-full shadow-md cursor-pointer">حفظ المنتج</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- تبويبات الأقسام وقائمة المنتجات -->
+        <section class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div id="dept-tabs" class="flex flex-wrap gap-2"></div>
+                <input type="text" id="admin-search" oninput="renderProducts()" placeholder="بحث سريع..." class="bg-white border border-slate-300 rounded-full px-4 py-2 text-sm font-semibold w-full sm:w-64">
+            </div>
+            <div id="products-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+    </main>
+
+    <!-- نافذة نسخ STORE_DB -->
+    <div id="code-modal" class="fixed inset-0 bg-slate-950/65 z-50 hidden flex items-center justify-center p-4" onclick="closeCodeModal()">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black text-athar-navy">كود STORE_DB الجاهز للدمج في index.html</h3>
+                <button type="button" onclick="closeCodeModal()" class="text-xl font-bold text-slate-500 cursor-pointer">✕</button>
+            </div>
+            <textarea id="code-output" rows="12" readonly dir="ltr" class="w-full bg-slate-900 text-cyan-200 text-xs font-mono rounded-2xl p-4"></textarea>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="copyCodeOutput()" class="bg-athar-teal text-white text-sm font-extrabold px-5 py-2.5 rounded-full cursor-pointer">نسخ الكود</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-athar-navy text-white text-sm font-bold px-5 py-2.5 rounded-full shadow-xl"></div>
+
+    <script>
+        const DB_KEY = 'athar_store_db_v1';
+        const DEPTS = [
+            { id: 'all', title: 'الكل' },
+            { id: 'printing', title: 'الطباعة' },
+            { id: 'boards', title: 'لوحات' },
+            { id: 'occasions', title: 'مناسبات' },
+            { id: 'decor', title: 'ديكورات' }
+        ];
+
+        const DEFAULT_DB = {
+            currency: 'ل.س',
+            shamCash: { code: '25e9aa3abdde974fa23ae61538c50f52', qrImage: '1000323837.jpg' },
+            products: [
+                { id: 'print-cards-100', category: 'printing', title: 'كروت شخصية (100 بطاقة)', desc: 'طباعة وجهين بجودة عالية مع سلوفان مطفي أو لامع.', price: 150000, available: true, image: 'photo.jpg' },
+                { id: 'print-stickers-a4', category: 'printing', title: 'ملصقات ستيكر (شيت)', desc: 'مناسبة للمنتجات والعبوات وقابلة للقص حسب الشكل.', price: 90000, available: true, image: 'photo.jpg' },
+                { id: 'board-acrylic-shop', category: 'boards', title: 'لوحة واجهة أكريليك', desc: 'لوحة أنيقة للمحلات والمكاتب بتشطيب متقن.', price: 850000, available: true, image: 'photo.jpg' },
+                { id: 'occasion-welcome-stand', category: 'occasions', title: 'ستاند ترحيب مناسبات', desc: 'تصميم وطباعة مخصصة لحفلات الاستقبال والافتتاح.', price: 320000, available: true, image: 'photo.jpg' },
+                { id: 'decor-wall-panel', category: 'decor', title: 'لوحة جدارية حديثة', desc: 'قطعة ديكور عصرية للمنازل والمكاتب جاهزة للتركيب.', price: 450000, available: true, image: 'photo.jpg' }
+            ]
+        };
+
+        let db = JSON.parse(JSON.stringify(DEFAULT_DB));
+        let activeTab = 'all';
+        let currentImageData = 'photo.jpg';
+        let currentQrData = '1000323837.jpg';
+
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._t);
+            window._t = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        function loadDB() {
+            try {
+                const raw = localStorage.getItem(DB_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    db = {
+                        currency: parsed.currency || DEFAULT_DB.currency,
+                        shamCash: {
+                            code: parsed.shamCash?.code || DEFAULT_DB.shamCash.code,
+                            qrImage: parsed.shamCash?.qrImage || DEFAULT_DB.shamCash.qrImage
+                        },
+                        products: Array.isArray(parsed.products)
+                            ? parsed.products.map(p => ({ ...p, available: p.available !== false }))
+                            : [...DEFAULT_DB.products]
+                    };
+                }
+            } catch (e) {}
+            currentQrData = db.shamCash.qrImage;
+            document.getElementById('cfg-currency').value = db.currency;
+            document.getElementById('cfg-shamcash-code').value = db.shamCash.code;
+            document.getElementById('cfg-qr-preview').src = currentQrData;
+        }
+
+        function saveDB(msg = 'تم الحفظ ومزامنة المتجر تلقائياً') {
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            updateStats();
+            renderProducts();
+            toast(msg);
+        }
+
+        function updateStats() {
+            const total = db.products.length;
+            const avail = db.products.filter(p => p.available !== false).length;
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-available').textContent = avail;
+            document.getElementById('stat-unavailable').textContent = total - avail;
+        }
+
+        function renderTabs() {
+            const wrap = document.getElementById('dept-tabs');
+            wrap.innerHTML = DEPTS.map(d => `
+                <button type="button" onclick="setTab('${d.id}')"
+                        class="px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer transition ${activeTab === d.id ? 'bg-athar-navy text-white' : 'bg-white text-athar-navy border border-slate-200 hover:border-athar-teal'}">
+                    ${d.title}
+                </button>
+            `).join('');
+        }
+
+        window.setTab = function(id) {
+            activeTab = id;
+            renderTabs();
+            renderProducts();
+        };
+
+        function compressImage(file, maxSize, cb) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = () => {
+                    const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round(img.width * scale));
+                    canvas.height = Math.max(1, Math.round(img.height * scale));
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    cb(canvas.toDataURL('image/jpeg', 0.82));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.getElementById('prod-img-file').addEventListener('change', e => {
+            const f = e.target.files[0];
+            if (!f) return;
+            compressImage(f, 900, dataUrl => {
+                currentImageData = dataUrl;
+                document.getElementById('prod-img-preview').src = dataUrl;
+                document.getElementById('prod-img-url').value = '';
+            });
+        });
+
+        document.getElementById('prod-img-url').addEventListener('input', e => {
+            const val = e.target.value.trim();
+            if (val) {
+                currentImageData = val;
+                document.getElementById('prod-img-preview').src = val;
+            }
+        });
+
+        document.getElementById('cfg-qr-input').addEventListener('change', e => {
+            const f = e.target.files[0];
+            if (!f) return;
+            compressImage(f, 600, dataUrl => {
+                currentQrData = dataUrl;
+                document.getElementById('cfg-qr-preview').src = dataUrl;
+            });
+        });
+
+        window.saveSettings = function() {
+            db.currency = document.getElementById('cfg-currency').value.trim() || 'ل.س';
+            db.shamCash.code = document.getElementById('cfg-shamcash-code').value.trim();
+            db.shamCash.qrImage = currentQrData;
+            saveDB('تم حفظ إعدادات المتجر وشام كاش');
+        };
+
+        document.getElementById('product-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const existingId = document.getElementById('prod-id').value;
+            const urlVal = document.getElementById('prod-img-url').value.trim();
+            const item = {
+                id: existingId || ('prod-' + Date.now()),
+                category: document.getElementById('prod-category').value,
+                title: document.getElementById('prod-title').value.trim(),
+                price: Number(document.getElementById('prod-price').value) || 0,
+                desc: document.getElementById('prod-desc').value.trim(),
+                available: document.getElementById('prod-available').checked,
+                image: urlVal || currentImageData || 'photo.jpg'
+            };
+
+            if (existingId) {
+                const idx = db.products.findIndex(p => p.id === existingId);
+                if (idx > -1) db.products[idx] = item;
+            } else {
+                db.products.unshift(item);
+            }
+            saveDB(existingId ? 'تم تحديث المنتج' : 'تمت إضافة المنتج');
+            resetForm();
+        });
+
+        window.editProduct = function(id) {
+            const p = db.products.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('prod-id').value = p.id;
+            document.getElementById('prod-category').value = p.category;
+            document.getElementById('prod-title').value = p.title;
+            document.getElementById('prod-price').value = p.price;
+            document.getElementById('prod-desc').value = p.desc || '';
+            document.getElementById('prod-available').checked = p.available !== false;
+            currentImageData = p.image || 'photo.jpg';
+            document.getElementById('prod-img-preview').src = currentImageData;
+            document.getElementById('prod-img-url').value = /^https?:\/\//i.test(currentImageData) ? currentImageData : '';
+            document.getElementById('form-title').textContent = 'تعديل المنتج';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            window.scrollTo({ top: 180, behavior: 'smooth' });
+        };
+
+        window.resetForm = function() {
+            document.getElementById('product-form').reset();
+            document.getElementById('prod-id').value = '';
+            document.getElementById('prod-available').checked = true;
+            currentImageData = 'photo.jpg';
+            document.getElementById('prod-img-preview').src = 'photo.jpg';
+            document.getElementById('form-title').textContent = 'إضافة منتج جديد';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        };
+
+        window.toggleAvailability = function(id) {
+            const p = db.products.find(x => x.id === id);
+            if (!p) return;
+            p.available = !(p.available !== false);
+            saveDB(p.available ? 'تم تعيين المنتج كمتاح' : 'تم تعيين المنتج كغير متاح');
+        };
+
+        window.deleteProduct = function(id) {
+            if (!confirm('هل تريد حذف هذا المنتج نهائياً؟')) return;
+            db.products = db.products.filter(p => p.id !== id);
+            saveDB('تم حذف المنتج');
+        };
+
+        function deptName(id) {
+            return DEPTS.find(d => d.id === id)?.title || id;
+        }
+
+        function renderProducts() {
+            const q = (document.getElementById('admin-search').value || '').trim().toLowerCase();
+            const list = document.getElementById('products-list');
+            const items = db.products.filter(p =>
+                (activeTab === 'all' || p.category === activeTab) &&
+                (!q || p.title.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q))
+            );
+
+            if (!items.length) {
+                list.innerHTML = '<p class="col-span-full text-center text-slate-500 font-bold py-10">لا توجد منتجات في هذا القسم.</p>';
+                return;
+            }
+
+            list.innerHTML = items.map(p => {
+                const isAvail = p.available !== false;
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3 shadow-sm">
+                        <div class="flex gap-3">
+                            <img src="${p.image || 'photo.jpg'}" alt="" class="w-20 h-20 rounded-xl object-cover bg-slate-100 shrink-0">
+                            <div class="min-w-0 flex-1 space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-extrabold bg-cyan-50 text-athar-teal px-2.5 py-0.5 rounded-full">${deptName(p.category)}</span>
+                                    <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${isAvail ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+                                        ${isAvail ? 'متاح' : 'غير متاح'}
+                                    </span>
+                                </div>
+                                <h3 class="font-black text-athar-navy text-sm truncate">${p.title}</h3>
+                                <p class="text-xs text-slate-500 line-clamp-2">${p.desc || ''}</p>
+                                <p class="text-sm font-black text-athar-teal" dir="ltr">${Number(p.price || 0).toLocaleString('en-US')} ${db.currency}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                            <button type="button" onclick="toggleAvailability('${p.id}')" class="flex-1 text-xs font-extrabold py-2 rounded-xl border ${isAvail ? 'border-amber-300 text-amber-700 hover:bg-amber-50' : 'border-emerald-300 text-emerald-700 hover:bg-emerald-50'} cursor-pointer">
+                                ${isAvail ? 'تعطيل التوفر' : 'تفعيل التوفر'}
+                            </button>
+                            <button type="button" onclick="editProduct('${p.id}')" class="text-xs font-extrabold px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-athar-navy cursor-pointer">تعديل</button>
+                            <button type="button" onclick="deleteProduct('${p.id}')" class="text-xs font-extrabold px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer">حذف</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.exportJSON = function() {
+            const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'athar-store-db.json';
+            a.click();
+        };
+
+        document.getElementById('import-json-input').addEventListener('change', e => {
+            const f = e.target.files[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (!Array.isArray(parsed.products)) throw new Error();
+                    db = { ...DEFAULT_DB, ...parsed };
+                    currentQrData = db.shamCash?.qrImage || '1000323837.jpg';
+                    document.getElementById('cfg-currency').value = db.currency;
+                    document.getElementById('cfg-shamcash-code').value = db.shamCash?.code || '';
+                    document.getElementById('cfg-qr-preview').src = currentQrData;
+                    saveDB('تم استيراد البيانات بنجاح');
+                } catch { toast('ملف JSON غير صالح'); }
+            };
+            r.readAsText(f);
+        });
+
+        window.resetDefaults = function() {
+            if (!confirm('استعادة البيانات الافتراضية؟')) return;
+            db = JSON.parse(JSON.stringify(DEFAULT_DB));
+            currentQrData = db.shamCash.qrImage;
+            document.getElementById('cfg-currency').value = db.currency;
+            document.getElementById('cfg-shamcash-code').value = db.shamCash.code;
+            document.getElementById('cfg-qr-preview').src = currentQrData;
+            saveDB('تمت استعادة الافتراضي');
+        };
+
+        window.openCodeModal = function() {
+            document.getElementById('code-output').value = 'const STORE_DB = ' + JSON.stringify(db, null, 4) + ';';
+            document.getElementById('code-modal').classList.remove('hidden');
+        };
+
+        window.closeCodeModal = function() {
+            document.getElementById('code-modal').classList.add('hidden');
+        };
+
+        window.copyCodeOutput = function() {
+            navigator.clipboard?.writeText(document.getElementById('code-output').value);
+            toast('تم نسخ كود STORE_DB');
+        };
+
+        loadDB();
+        renderTabs();
+        updateStats();
+        renderProducts();
+    </script>
+</body>
+</html>
