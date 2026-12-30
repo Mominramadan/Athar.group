@@ -25,126 +25,155 @@
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
-    <header class="bg-athar-navy text-white sticky top-0 z-30 shadow-md">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="auth-gate" class="fixed inset-0 bg-athar-navy z-50 flex items-center justify-center p-4">
+        <form id="auth-form" class="bg-white rounded-3xl max-w-sm w-full p-7 shadow-2xl space-y-4 text-right">
+            <div class="text-center space-y-1">
+                <h1 class="text-2xl font-black text-athar-navy">تسجيل دخول الإدارة</h1>
+                <p class="text-xs font-bold text-slate-500">أثر | ATHAR</p>
+            </div>
             <div>
-                <h1 class="text-xl sm:text-2xl font-black">لوحة إدارة متجر أثر | ATHAR</h1>
-                <p class="text-xs text-cyan-200 font-semibold">إدارة الأقسام، المنتجات، الصور، وحالة التوفر</p>
+                <label class="block text-xs font-bold text-slate-600 mb-1">اسم المستخدم</label>
+                <input type="text" id="auth-user" required autocomplete="username" dir="ltr"
+                       class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-athar-teal">
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="exportJSON()" class="bg-athar-teal hover:bg-athar-tealLight text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full cursor-pointer">تصدير JSON</button>
-                <label class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full cursor-pointer">
-                    استيراد JSON
-                    <input type="file" id="import-json-input" accept="application/json" class="hidden">
-                </label>
-                <button type="button" onclick="openCodeModal()" class="bg-cyan-400 text-athar-navy text-xs sm:text-sm font-extrabold px-4 py-2 rounded-full cursor-pointer">نسخ STORE_DB</button>
-                <button type="button" onclick="resetDefaults()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full cursor-pointer">استعادة الافتراضي</button>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور</label>
+                <input type="password" id="auth-pass" required autocomplete="current-password" dir="ltr"
+                       class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-athar-teal">
             </div>
-        </div>
-    </header>
+            <p id="auth-error" class="hidden text-xs font-extrabold text-rose-600 text-center">بيانات الدخول غير صحيحة</p>
+            <button type="submit" class="w-full bg-athar-teal hover:bg-athar-tealLight text-white font-extrabold py-3 rounded-full shadow-md cursor-pointer">
+                دخول
+            </button>
+        </form>
+    </div>
 
-    <main class="max-w-6xl w-full mx-auto px-4 py-8 space-y-8 flex-1">
-        <!-- إحصائيات سريعة -->
-        <section class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                <p class="text-xs text-slate-500 font-bold">إجمالي المنتجات</p>
-                <p id="stat-total" class="text-2xl font-black text-athar-navy mt-1">0</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                <p class="text-xs text-slate-500 font-bold">المنتجات المتاحة</p>
-                <p id="stat-available" class="text-2xl font-black text-emerald-600 mt-1">0</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                <p class="text-xs text-slate-500 font-bold">غير متاح</p>
-                <p id="stat-unavailable" class="text-2xl font-black text-rose-600 mt-1">0</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                <p class="text-xs text-slate-500 font-bold">عدد الأقسام</p>
-                <p class="text-2xl font-black text-athar-teal mt-1">4</p>
-            </div>
-        </section>
-
-        <!-- إعدادات المتجر وشام كاش -->
-        <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
-            <h2 class="text-lg font-black text-athar-navy">إعدادات المتجر والدفع (شام كاش)</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <!-- واجهة الإدارة -->
+    <div id="admin-shell" class="hidden min-h-screen flex flex-col">
+        <header class="bg-athar-navy text-white sticky top-0 z-30 shadow-md">
+            <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">العملة</label>
-                    <input type="text" id="cfg-currency" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
+                    <h1 class="text-xl sm:text-2xl font-black">لوحة إدارة متجر أثر | ATHAR</h1>
+                    <p class="text-xs text-cyan-200 font-semibold">إدارة الأقسام، المنتجات، الصور، وحالة التوفر</p>
                 </div>
-                <div class="md:col-span-2">
-                    <label class="block text-xs font-bold text-slate-600 mb-1">كود حساب شام كاش</label>
-                    <input type="text" id="cfg-shamcash-code" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="exportJSON()" class="bg-athar-teal hover:bg-athar-tealLight text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full cursor-pointer">تصدير JSON</button>
+                    <label class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full cursor-pointer">
+                        استيراد JSON
+                        <input type="file" id="import-json-input" accept="application/json" class="hidden">
+                    </label>
+                    <button type="button" onclick="openCodeModal()" class="bg-cyan-400 text-athar-navy text-xs sm:text-sm font-extrabold px-4 py-2 rounded-full cursor-pointer">نسخ STORE_DB</button>
+                    <button type="button" onclick="resetDefaults()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full cursor-pointer">استعادة الافتراضي</button>
+                    <button type="button" onclick="logoutAdmin()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full cursor-pointer">خروج</button>
                 </div>
             </div>
-            <div class="flex flex-wrap items-center gap-4 pt-1">
-                <img id="cfg-qr-preview" src="1000323837.jpg" alt="QR" class="w-16 h-16 rounded-xl object-contain border border-slate-200 bg-white">
-                <label class="bg-slate-100 hover:bg-slate-200 text-athar-navy text-xs font-extrabold px-4 py-2.5 rounded-xl cursor-pointer">
-                    تغيير صورة QR شام كاش
-                    <input type="file" id="cfg-qr-input" accept="image/*" class="hidden">
-                </label>
-                <button type="button" onclick="saveSettings()" class="mr-auto bg-athar-navy hover:bg-athar-teal text-white text-sm font-extrabold px-6 py-2.5 rounded-full cursor-pointer">حفظ الإعدادات</button>
-            </div>
-        </section>
+        </header>
 
-        <!-- نموذج إضافة / تعديل منتج -->
-        <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-            <div class="flex items-center justify-between mb-4">
-                <h2 id="form-title" class="text-lg font-black text-athar-navy">إضافة منتج جديد</h2>
-                <button type="button" id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs font-bold text-slate-500 hover:text-athar-navy cursor-pointer">إلغاء التعديل</button>
-            </div>
-            <form id="product-form" class="grid grid-cols-1 md:grid-cols-12 gap-4">
-                <input type="hidden" id="prod-id">
-                <div class="md:col-span-4">
-                    <label class="block text-xs font-bold text-slate-600 mb-1">القسم</label>
-                    <select id="prod-category" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold bg-white">
-                        <option value="printing">الطباعة</option>
-                        <option value="boards">لوحات</option>
-                        <option value="occasions">مناسبات</option>
-                        <option value="decor">ديكورات</option>
-                    </select>
+        <main class="max-w-6xl w-full mx-auto px-4 py-8 space-y-8 flex-1">
+            <!-- إحصائيات سريعة -->
+            <section class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <p class="text-xs text-slate-500 font-bold">إجمالي المنتجات</p>
+                    <p id="stat-total" class="text-2xl font-black text-athar-navy mt-1">0</p>
                 </div>
-                <div class="md:col-span-5">
-                    <label class="block text-xs font-bold text-slate-600 mb-1">اسم المنتج</label>
-                    <input type="text" id="prod-title" required placeholder="مثال: كروت شخصية (100 بطاقة)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <p class="text-xs text-slate-500 font-bold">المنتجات المتاحة</p>
+                    <p id="stat-available" class="text-2xl font-black text-emerald-600 mt-1">0</p>
                 </div>
-                <div class="md:col-span-3">
-                    <label class="block text-xs font-bold text-slate-600 mb-1">السعر</label>
-                    <input type="number" id="prod-price" required min="0" step="100" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold" dir="ltr">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <p class="text-xs text-slate-500 font-bold">غير متاح</p>
+                    <p id="stat-unavailable" class="text-2xl font-black text-rose-600 mt-1">0</p>
                 </div>
-                <div class="md:col-span-12">
-                    <label class="block text-xs font-bold text-slate-600 mb-1">الوصف والمواصفات</label>
-                    <textarea id="prod-desc" rows="2" placeholder="اكتب تفاصيل المنتج، المقاسات، أو الخامات..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold"></textarea>
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <p class="text-xs text-slate-500 font-bold">عدد الأقسام</p>
+                    <p class="text-2xl font-black text-athar-teal mt-1">4</p>
                 </div>
-                <div class="md:col-span-6 flex items-center gap-3">
-                    <img id="prod-img-preview" src="photo.jpg" alt="معاينة" class="w-16 h-16 rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0">
-                    <div class="flex-1 space-y-1.5">
-                        <label class="inline-block bg-slate-100 hover:bg-slate-200 text-athar-navy text-xs font-extrabold px-3.5 py-2 rounded-xl cursor-pointer">
-                            رفع صورة من الجهاز
-                            <input type="file" id="prod-img-file" accept="image/*" class="hidden">
-                        </label>
-                        <input type="text" id="prod-img-url" placeholder="أو ضع رابط صورة مباشر (https://...)" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold">
+            </section>
+
+            <!-- إعدادات المتجر وشام كاش -->
+            <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <h2 class="text-lg font-black text-athar-navy">إعدادات المتجر والدفع (شام كاش)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">العملة</label>
+                        <input type="text" id="cfg-currency" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">كود حساب شام كاش</label>
+                        <input type="text" id="cfg-shamcash-code" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold">
                     </div>
                 </div>
-                <div class="md:col-span-6 flex flex-col justify-between gap-3">
-                    <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
-                        <input type="checkbox" id="prod-available" checked class="w-4 h-4 accent-emerald-600">
-                        <span class="text-sm font-extrabold text-athar-navy">المنتج متاح للطلب حالياً</span>
+                <div class="flex flex-wrap items-center gap-4 pt-1">
+                    <img id="cfg-qr-preview" src="1000323837.jpg" alt="QR" class="w-16 h-16 rounded-xl object-contain border border-slate-200 bg-white">
+                    <label class="bg-slate-100 hover:bg-slate-200 text-athar-navy text-xs font-extrabold px-4 py-2.5 rounded-xl cursor-pointer">
+                        تغيير صورة QR شام كاش
+                        <input type="file" id="cfg-qr-input" accept="image/*" class="hidden">
                     </label>
-                    <button type="submit" class="w-full bg-athar-teal hover:bg-athar-tealLight text-white font-extrabold py-3 rounded-full shadow-md cursor-pointer">حفظ المنتج</button>
+                    <button type="button" onclick="saveSettings()" class="mr-auto bg-athar-navy hover:bg-athar-teal text-white text-sm font-extrabold px-6 py-2.5 rounded-full cursor-pointer">حفظ الإعدادات</button>
                 </div>
-            </form>
-        </section>
+            </section>
 
-        <!-- تبويبات الأقسام وقائمة المنتجات -->
-        <section class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div id="dept-tabs" class="flex flex-wrap gap-2"></div>
-                <input type="text" id="admin-search" oninput="renderProducts()" placeholder="بحث سريع..." class="bg-white border border-slate-300 rounded-full px-4 py-2 text-sm font-semibold w-full sm:w-64">
-            </div>
-            <div id="products-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        </section>
-    </main>
+            <!-- نموذج إضافة / تعديل منتج -->
+            <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 id="form-title" class="text-lg font-black text-athar-navy">إضافة منتج جديد</h2>
+                    <button type="button" id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs font-bold text-slate-500 hover:text-athar-navy cursor-pointer">إلغاء التعديل</button>
+                </div>
+                <form id="product-form" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <input type="hidden" id="prod-id">
+                    <div class="md:col-span-4">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">القسم</label>
+                        <select id="prod-category" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold bg-white">
+                            <option value="printing">الطباعة</option>
+                            <option value="boards">لوحات</option>
+                            <option value="occasions">مناسبات</option>
+                            <option value="decor">ديكورات</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-5">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">اسم المنتج</label>
+                        <input type="text" id="prod-title" required placeholder="مثال: كروت شخصية (100 بطاقة)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">السعر</label>
+                        <input type="number" id="prod-price" required min="0" step="100" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold" dir="ltr">
+                    </div>
+                    <div class="md:col-span-12">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">الوصف والمواصفات</label>
+                        <textarea id="prod-desc" rows="2" placeholder="اكتب تفاصيل المنتج، المقاسات، أو الخامات..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold"></textarea>
+                    </div>
+                    <div class="md:col-span-6 flex items-center gap-3">
+                        <img id="prod-img-preview" src="photo.jpg" alt="معاينة" class="w-16 h-16 rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0">
+                        <div class="flex-1 space-y-1.5">
+                            <label class="inline-block bg-slate-100 hover:bg-slate-200 text-athar-navy text-xs font-extrabold px-3.5 py-2 rounded-xl cursor-pointer">
+                                رفع صورة من الجهاز
+                                <input type="file" id="prod-img-file" accept="image/*" class="hidden">
+                            </label>
+                            <input type="text" id="prod-img-url" placeholder="أو ضع رابط صورة مباشر (https://...)" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold">
+                        </div>
+                    </div>
+                    <div class="md:col-span-6 flex flex-col justify-between gap-3">
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+                            <input type="checkbox" id="prod-available" checked class="w-4 h-4 accent-emerald-600">
+                            <span class="text-sm font-extrabold text-athar-navy">المنتج متاح للطلب حالياً</span>
+                        </label>
+                        <button type="submit" class="w-full bg-athar-teal hover:bg-athar-tealLight text-white font-extrabold py-3 rounded-full shadow-md cursor-pointer">حفظ المنتج</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- تبويبات الأقسام وقائمة المنتجات -->
+            <section class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div id="dept-tabs" class="flex flex-wrap gap-2"></div>
+                    <input type="text" id="admin-search" oninput="renderProducts()" placeholder="بحث سريع..." class="bg-white border border-slate-300 rounded-full px-4 py-2 text-sm font-semibold w-full sm:w-64">
+                </div>
+                <div id="products-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </section>
+        </main>
+    </div>
 
     <!-- نافذة نسخ STORE_DB -->
     <div id="code-modal" class="fixed inset-0 bg-slate-950/65 z-50 hidden flex items-center justify-center p-4" onclick="closeCodeModal()">
@@ -163,6 +192,51 @@
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-athar-navy text-white text-sm font-bold px-5 py-2.5 rounded-full shadow-xl"></div>
 
     <script>
+        const AUTH_SESSION_KEY = 'athar_admin_auth_v1';
+        const AUTH_SALT = 'athar_store_2027_salt';
+        // بصمة SHA-256 لبيانات الدخول المطلوبة (بدون تخزينها كنص صريح في الكود)
+        const EXPECTED_AUTH_DIGEST = '20c4674a2232c1910150750a6955354ae360d4245f8bc2e5c627b6796eb6836f';
+
+        async function computeAuthDigest(user, pass) {
+            const payload = new TextEncoder().encode(`${AUTH_SALT}:${user.trim()}:${pass}`);
+            const buf = await crypto.subtle.digest('SHA-256', payload);
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function unlockAdminShell() {
+            document.getElementById('auth-gate').classList.add('hidden');
+            document.getElementById('admin-shell').classList.remove('hidden');
+            loadDB();
+            renderTabs();
+            updateStats();
+            renderProducts();
+        }
+
+        document.getElementById('auth-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const user = document.getElementById('auth-user').value;
+            const pass = document.getElementById('auth-pass').value;
+            const errEl = document.getElementById('auth-error');
+            try {
+                const digest = await computeAuthDigest(user, pass);
+                if (digest === EXPECTED_AUTH_DIGEST) {
+                    sessionStorage.setItem(AUTH_SESSION_KEY, digest);
+                    errEl.classList.add('hidden');
+                    unlockAdminShell();
+                } else {
+                    errEl.classList.remove('hidden');
+                }
+            } catch {
+                errEl.textContent = 'تعذر التحقق في هذا المتصفح (استخدم HTTPS)';
+                errEl.classList.remove('hidden');
+            }
+        });
+
+        window.logoutAdmin = function() {
+            sessionStorage.removeItem(AUTH_SESSION_KEY);
+            location.reload();
+        };
+
         const DB_KEY = 'athar_store_db_v1';
         const DEPTS = [
             { id: 'all', title: 'الكل' },
@@ -464,10 +538,9 @@
             toast('تم نسخ كود STORE_DB');
         };
 
-        loadDB();
-        renderTabs();
-        updateStats();
-        renderProducts();
+        if (sessionStorage.getItem(AUTH_SESSION_KEY) === EXPECTED_AUTH_DIGEST) {
+            unlockAdminShell();
+        }
     </script>
 </body>
 </html>
