@@ -161,6 +161,16 @@
             box-shadow: 0 22px 42px -14px rgba(13, 122, 148, 0.25);
             border-color: rgba(13, 122, 148, 0.35);
         }
+        .store-scatter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+            gap: 16px;
+            align-items: start;
+        }
+        .store-scatter-card:nth-child(3n+1) { transform: translateY(0px) rotate(-1deg); }
+        .store-scatter-card:nth-child(3n+2) { transform: translateY(16px) rotate(1.1deg); }
+        .store-scatter-card:nth-child(3n)   { transform: translateY(6px) rotate(-0.7deg); }
+        .store-scatter-card:hover { transform: translateY(-3px) rotate(0deg); }
         .icon-btn-pulse {
             transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
         }
@@ -458,7 +468,16 @@
             </section>
 
             <section class="py-12 sm:py-16 bg-athar-bgLight min-h-[60vh]">
-                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+                    <!-- شريط أيقونات أنواع المنتجات + عرض متدرّج/غير منسق للمنتجات قبل الدخول للقسم -->
+                    <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-5 text-right">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <h2 class="text-lg font-black text-athar-navy">استعراض سريع للمنتجات والعروض</h2>
+                            <div id="store-quick-icons" class="flex flex-wrap gap-2"></div>
+                        </div>
+                        <div id="store-scattered-products" class="store-scatter-grid pb-3"></div>
+                    </div>
+
                     <div id="store-departments-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
                 </div>
             </section>
@@ -568,7 +587,7 @@
                         <span id="modal-product-cat" class="inline-block text-xs font-bold text-athar-teal bg-cyan-50 px-3 py-1 rounded-full mb-2"></span>
                         <h3 id="modal-product-title" class="text-2xl font-black text-athar-navy"></h3>
                     </div>
-                    <span id="modal-product-price" class="text-xl font-black text-athar-teal shrink-0" dir="ltr"></span>
+                    <div id="modal-product-price" class="text-xl font-black text-athar-teal shrink-0" dir="ltr"></div>
                 </div>
                 <p id="modal-product-desc" class="text-slate-600 text-sm sm:text-base leading-relaxed"></p>
                 <button id="modal-add-cart-btn" type="button"
@@ -666,6 +685,7 @@
                     category: 'boards',
                     title: 'لوحة جدارية',
                     price: 1000,
+                    offerPrice: null,
                     desc: 'لوحة كنفاس مقاس 40*60 سنتيمتر',
                     available: true,
                     image: 'photo.jpg'
@@ -698,6 +718,7 @@
         };
 
         let activeCategoryId = 'printing';
+        let activeQuickFilter = 'all';
         let cart = [];
         let favorites = [];
         let handledHash = window.location.hash;
@@ -804,8 +825,30 @@
             return false;
         }
 
+        function getEffectivePrice(product) {
+            const base = Number(product?.price) || 0;
+            const offer = Number(product?.offerPrice);
+            if (Number.isFinite(offer) && offer > 0 && offer < base) return offer;
+            return base;
+        }
+
         function formatPrice(amount) {
             return `${(Number(amount) || 0).toLocaleString('en-US')} ${STORE_DB.currency}`;
+        }
+
+        function renderPriceDisplay(product, sizeClass = 'text-base') {
+            const base = Number(product?.price) || 0;
+            const offer = Number(product?.offerPrice);
+            const hasOffer = Number.isFinite(offer) && offer > 0 && offer < base;
+            if (hasOffer) {
+                return `
+                    <div class="flex items-center gap-2 flex-wrap" dir="ltr">
+                        <span class="${sizeClass} font-black text-emerald-600">${escapeHTML(formatPrice(offer))}</span>
+                        <span class="text-xs font-bold text-slate-400 line-through">${escapeHTML(formatPrice(base))}</span>
+                    </div>
+                `;
+            }
+            return `<span class="${sizeClass} font-black text-athar-navy" dir="ltr">${escapeHTML(formatPrice(base))}</span>`;
         }
 
         function formatProductCount(count) {
@@ -835,7 +878,8 @@
             if (Array.isArray(payload.products)) {
                 STORE_DB.products = payload.products.map(p => ({
                     ...p,
-                    available: p.available !== false
+                    available: p.available !== false,
+                    offerPrice: (typeof p.offerPrice === 'number' && Number.isFinite(p.offerPrice) && p.offerPrice > 0) ? p.offerPrice : null
                 }));
             }
             if (Array.isArray(payload.portfolio)) {
@@ -997,7 +1041,54 @@
             e.target.value = '';
         });
 
+        window.setStoreQuickFilter = function (catId) {
+            activeQuickFilter = catId;
+            renderStoreDepartments();
+        };
+
         function renderStoreDepartments() {
+            const iconsWrap = document.getElementById('store-quick-icons');
+            if (iconsWrap) {
+                const tabs = [{ id: 'all', title: 'الكل', icon: '✨' }, ...STORE_DEPARTMENTS];
+                iconsWrap.innerHTML = tabs.map(t => `
+                    <button type="button" onclick="setStoreQuickFilter('${escapeHTML(t.id)}')"
+                            class="px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition ${activeQuickFilter === t.id ? 'bg-athar-navy text-white' : 'bg-slate-100 text-athar-navy hover:bg-slate-200'}">
+                        ${escapeHTML(t.icon)} ${escapeHTML(t.title)}
+                    </button>
+                `).join('');
+            }
+
+            const scatterWrap = document.getElementById('store-scattered-products');
+            if (scatterWrap) {
+                const fallbackImg = isSafeImageSrc(IMAGE_LINKS.logo) ? IMAGE_LINKS.logo.trim() : 'photo.jpg';
+                const list = (activeQuickFilter === 'all'
+                    ? STORE_DB.products
+                    : STORE_DB.products.filter(p => p.category === activeQuickFilter)
+                ).slice(0, 6);
+
+                if (list.length === 0) {
+                    scatterWrap.innerHTML = '<p class="col-span-full text-sm text-slate-500 font-semibold text-center py-4">لا توجد منتجات في هذا النوع حالياً.</p>';
+                } else {
+                    scatterWrap.innerHTML = list.map(item => {
+                        const imgSrc = isSafeImageSrc(item.image) ? item.image.trim() : fallbackImg;
+                        const base = Number(item.price) || 0;
+                        const offer = Number(item.offerPrice);
+                        const hasOffer = Number.isFinite(offer) && offer > 0 && offer < base;
+                        return `
+                            <div onclick="openProductModal('${escapeHTML(item.id)}')"
+                                 class="store-scatter-card bg-slate-50 border border-slate-200 rounded-2xl p-3 cursor-pointer transition hover:border-athar-teal">
+                                <div class="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-200 mb-2">
+                                    <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(item.title)}" onerror="this.src='${escapeHTML(fallbackImg)}'" class="w-full h-full object-cover">
+                                    ${hasOffer ? '<span class="absolute top-2 right-2 bg-amber-400 text-athar-navy text-[10px] font-black px-2 py-0.5 rounded-full">عرض</span>' : ''}
+                                </div>
+                                <h3 class="text-sm font-black text-athar-navy truncate">${escapeHTML(item.title)}</h3>
+                                <div class="mt-1">${renderPriceDisplay(item, 'text-xs')}</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
             const grid = document.getElementById('store-departments-grid');
             grid.innerHTML = STORE_DEPARTMENTS.map(dept => {
                 const count = STORE_DB.products.filter(p => p.category === dept.id).length;
@@ -1056,6 +1147,9 @@
                 const imgSrc = isSafeImageSrc(item.image) ? item.image.trim() : fallbackImg;
                 const isFav = favorites.includes(item.id);
                 const isAvail = item.available !== false;
+                const base = Number(item.price) || 0;
+                const offer = Number(item.offerPrice);
+                const hasOffer = Number.isFinite(offer) && offer > 0 && offer < base;
                 return `
                     <div class="app-card overflow-hidden flex flex-col">
                         <div class="relative aspect-square bg-slate-100 overflow-hidden cursor-pointer" onclick="openProductModal('${escapeHTML(item.id)}')">
@@ -1063,6 +1157,7 @@
                             <span class="absolute top-3 right-3 text-xs font-extrabold px-2.5 py-1 rounded-full shadow-sm ${isAvail ? 'bg-emerald-500 text-white' : 'bg-rose-600 text-white'}">
                                 ${isAvail ? 'متاح' : 'غير متاح'}
                             </span>
+                            ${hasOffer ? '<span class="absolute bottom-3 right-3 bg-amber-400 text-athar-navy text-xs font-black px-2.5 py-1 rounded-full shadow-sm">عرض خاص</span>' : ''}
                             <button type="button" onclick="event.stopPropagation(); toggleFavorite('${escapeHTML(item.id)}')"
                                     aria-label="مفضلة"
                                     class="fav-btn ${isFav ? 'active' : ''} absolute top-3 left-3 w-10 h-10 rounded-full bg-white/90 shadow-md flex items-center justify-center cursor-pointer">
@@ -1077,9 +1172,9 @@
                                 <p class="text-slate-600 text-sm leading-relaxed">${escapeHTML(item.desc || '')}</p>
                             </div>
                             <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
-                                <span class="text-base font-black text-athar-navy" dir="ltr">${escapeHTML(formatPrice(item.price))}</span>
+                                ${renderPriceDisplay(item, 'text-base')}
                                 <button type="button" ${isAvail ? `onclick="addToCart('${escapeHTML(item.id)}')"` : 'disabled'}
-                                        class="${isAvail ? 'bg-athar-teal hover:bg-athar-tealLight cursor-pointer' : 'bg-slate-300 cursor-not-allowed'} text-white text-sm font-extrabold px-4 py-2 rounded-full transition">
+                                        class="${isAvail ? 'bg-athar-teal hover:bg-athar-tealLight cursor-pointer' : 'bg-slate-300 cursor-not-allowed'} text-white text-sm font-extrabold px-4 py-2 rounded-full transition shrink-0">
                                     ${isAvail ? 'أضف للسلة' : 'غير متاح'}
                                 </button>
                             </div>
@@ -1108,7 +1203,7 @@
             modalImg.src = isSafeImageSrc(product.image) ? product.image.trim() : fallbackImg;
             document.getElementById('modal-product-cat').textContent = dept ? dept.title : '';
             document.getElementById('modal-product-title').textContent = product.title;
-            document.getElementById('modal-product-price').textContent = formatPrice(product.price);
+            document.getElementById('modal-product-price').innerHTML = renderPriceDisplay(product, 'text-xl');
             document.getElementById('modal-product-desc').textContent = product.desc || '';
 
             const btn = document.getElementById('modal-add-cart-btn');
@@ -1186,7 +1281,7 @@
             list.innerHTML = validCart.map(entry => {
                 const product = STORE_DB.products.find(p => p.id === entry.id);
                 if (!product) return '';
-                const lineTotal = (Number(product.price) || 0) * entry.qty;
+                const lineTotal = getEffectivePrice(product) * entry.qty;
                 totalPrice += lineTotal;
                 const imgSrc = isSafeImageSrc(product.image) ? product.image.trim() : fallbackImg;
 
@@ -1243,9 +1338,11 @@
             cart.forEach(entry => {
                 const product = STORE_DB.products.find(p => p.id === entry.id);
                 if (!product) return;
-                const lineTotal = (Number(product.price) || 0) * entry.qty;
+                const unitPrice = getEffectivePrice(product);
+                const lineTotal = unitPrice * entry.qty;
                 totalPrice += lineTotal;
-                itemsLines += `• ${product.title} × ${entry.qty} (${formatPrice(lineTotal)})\n`;
+                const offerTag = unitPrice < (Number(product.price) || 0) ? ' [عرض]' : '';
+                itemsLines += `• ${product.title}${offerTag} × ${entry.qty} (${formatPrice(lineTotal)})\n`;
             });
 
             let msg = 'مرحباً مطبعة أثر | ATHAR،\nطلب جديد من المتجر:\n';
