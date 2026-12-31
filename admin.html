@@ -22,6 +22,16 @@
     </script>
     <style>
         body { font-family: 'Cairo', sans-serif; background: #f4f7fa; color: #0b2545; }
+        .scatter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 14px;
+            align-items: start;
+        }
+        .scatter-card:nth-child(3n+1) { transform: translateY(0px) rotate(-1deg); }
+        .scatter-card:nth-child(3n+2) { transform: translateY(12px) rotate(1deg); }
+        .scatter-card:nth-child(3n)   { transform: translateY(4px) rotate(-0.6deg); }
+        .scatter-card:hover { transform: translateY(-2px) rotate(0deg); }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -179,13 +189,17 @@
                                 <option value="decor">ديكورات</option>
                             </select>
                         </div>
-                        <div class="md:col-span-5">
+                        <div class="md:col-span-4">
                             <label class="block text-xs font-bold text-slate-600 mb-1">اسم المنتج</label>
                             <input type="text" id="prod-title" required placeholder="مثال: كروت شخصية (100 بطاقة)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold">
                         </div>
-                        <div class="md:col-span-3">
-                            <label class="block text-xs font-bold text-slate-600 mb-1">السعر</label>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">السعر الأساسي</label>
                             <input type="number" id="prod-price" min="0" step="any" inputmode="decimal" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold" dir="ltr">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">سعر العرض (اختياري)</label>
+                            <input type="number" id="prod-offer-price" min="0" step="any" inputmode="decimal" placeholder="بدون عرض" class="w-full border border-amber-300 rounded-xl px-3.5 py-2.5 text-sm font-bold" dir="ltr">
                         </div>
                         <div class="md:col-span-12">
                             <label class="block text-xs font-bold text-slate-600 mb-1">الوصف والمواصفات</label>
@@ -217,6 +231,16 @@
                         <div id="dept-tabs" class="flex flex-wrap gap-2"></div>
                         <input type="text" id="admin-search" oninput="renderProducts()" placeholder="بحث سريع..." class="bg-white border border-slate-300 rounded-full px-4 py-2 text-sm font-semibold w-full sm:w-64">
                     </div>
+
+                    <!-- معاينة سريعة متدرّجة لأنواع الأعمال والمنتجات قبل الدخول للقسم -->
+                    <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-xs font-black text-athar-navy">معاينة سريعة متدرّجة للمنتجات (لرؤية العروض والأنواع قبل فتح القسم)</p>
+                            <div id="quick-icon-bar" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                        <div id="scattered-preview" class="scatter-grid pb-3"></div>
+                    </div>
+
                     <div id="products-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                 </section>
             </div>
@@ -352,22 +376,22 @@
 
         const DB_KEY = 'athar_store_db_v1';
         const DEPTS = [
-            { id: 'all', title: 'الكل' },
-            { id: 'printing', title: 'الطباعة' },
-            { id: 'boards', title: 'لوحات' },
-            { id: 'occasions', title: 'مناسبات' },
-            { id: 'decor', title: 'ديكورات' }
+            { id: 'all', title: 'الكل', icon: '✨' },
+            { id: 'printing', title: 'الطباعة', icon: '🖨️' },
+            { id: 'boards', title: 'لوحات', icon: '🪧' },
+            { id: 'occasions', title: 'مناسبات', icon: '🎉' },
+            { id: 'decor', title: 'ديكورات', icon: '🖼️' }
         ];
 
         const DEFAULT_DB = {
             currency: 'ل.س',
             shamCash: { code: '25e9aa3abdde974fa23ae61538c50f52', qrImage: '1000323837.jpg' },
             products: [
-                { id: 'print-cards-100', category: 'printing', title: 'كروت شخصية (100 بطاقة)', desc: 'طباعة وجهين بجودة عالية مع سلوفان مطفي أو لامع.', price: 150000, available: true, image: 'photo.jpg' },
-                { id: 'print-stickers-a4', category: 'printing', title: 'ملصقات ستيكر (شيت)', desc: 'مناسبة للمنتجات والعبوات وقابلة للقص حسب الشكل.', price: 90000, available: true, image: 'photo.jpg' },
-                { id: 'board-acrylic-shop', category: 'boards', title: 'لوحة واجهة أكريليك', desc: 'لوحة أنيقة للمحلات والمكاتب بتشطيب متقن.', price: 850000, available: true, image: 'photo.jpg' },
-                { id: 'occasion-welcome-stand', category: 'occasions', title: 'ستاند ترحيب مناسبات', desc: 'تصميم وطباعة مخصصة لحفلات الاستقبال والافتتاح.', price: 320000, available: true, image: 'photo.jpg' },
-                { id: 'decor-wall-panel', category: 'decor', title: 'لوحة جدارية حديثة', desc: 'قطعة ديكور عصرية للمنازل والمكاتب جاهزة للتركيب.', price: 450000, available: true, image: 'photo.jpg' }
+                { id: 'print-cards-100', category: 'printing', title: 'كروت شخصية (100 بطاقة)', desc: 'طباعة وجهين بجودة عالية مع سلوفان مطفي أو لامع.', price: 150000, offerPrice: null, available: true, image: 'photo.jpg' },
+                { id: 'print-stickers-a4', category: 'printing', title: 'ملصقات ستيكر (شيت)', desc: 'مناسبة للمنتجات والعبوات وقابلة للقص حسب الشكل.', price: 90000, offerPrice: null, available: true, image: 'photo.jpg' },
+                { id: 'board-acrylic-shop', category: 'boards', title: 'لوحة واجهة أكريليك', desc: 'لوحة أنيقة للمحلات والمكاتب بتشطيب متقن.', price: 850000, offerPrice: null, available: true, image: 'photo.jpg' },
+                { id: 'occasion-welcome-stand', category: 'occasions', title: 'ستاند ترحيب مناسبات', desc: 'تصميم وطباعة مخصصة لحفلات الاستقبال والافتتاح.', price: 320000, offerPrice: null, available: true, image: 'photo.jpg' },
+                { id: 'decor-wall-panel', category: 'decor', title: 'لوحة جدارية حديثة', desc: 'قطعة ديكور عصرية للمنازل والمكاتب جاهزة للتركيب.', price: 450000, offerPrice: null, available: true, image: 'photo.jpg' }
             ],
             portfolio: [],
             clients: []
@@ -530,7 +554,11 @@
                             qrImage: parsed.shamCash?.qrImage || DEFAULT_DB.shamCash.qrImage
                         },
                         products: Array.isArray(parsed.products)
-                            ? parsed.products.map(p => ({ ...p, available: p.available !== false }))
+                            ? parsed.products.map(p => ({
+                                ...p,
+                                available: p.available !== false,
+                                offerPrice: (typeof p.offerPrice === 'number' && Number.isFinite(p.offerPrice) && p.offerPrice > 0) ? p.offerPrice : null
+                            }))
                             : [...DEFAULT_DB.products],
                         portfolio: Array.isArray(parsed.portfolio) ? parsed.portfolio : [],
                         clients: Array.isArray(parsed.clients) ? parsed.clients : []
@@ -570,6 +598,16 @@
                     ${d.title}
                 </button>
             `).join('');
+
+            const quickBar = document.getElementById('quick-icon-bar');
+            if (quickBar) {
+                quickBar.innerHTML = DEPTS.map(d => `
+                    <button type="button" onclick="setTab('${d.id}')"
+                            class="px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer transition ${activeTab === d.id ? 'bg-athar-teal text-white' : 'bg-slate-100 text-athar-navy hover:bg-slate-200'}">
+                        ${d.icon} ${d.title}
+                    </button>
+                `).join('');
+            }
         }
 
         window.setTab = function(id) {
@@ -673,6 +711,20 @@
                 return;
             }
 
+            const rawOffer = document.getElementById('prod-offer-price').value;
+            let parsedOffer = null;
+            if (rawOffer !== '') {
+                const candidateOffer = parsePriceInput(rawOffer);
+                if (Number.isNaN(candidateOffer)) {
+                    toast('أدخل سعر عرض رقمياً صحيحاً غير سالب');
+                    document.getElementById('prod-offer-price').focus();
+                    return;
+                }
+                if (candidateOffer > 0 && candidateOffer < parsedPrice) {
+                    parsedOffer = candidateOffer;
+                }
+            }
+
             const existingId = document.getElementById('prod-id').value;
             const urlVal = document.getElementById('prod-img-url').value.trim();
             const item = {
@@ -680,6 +732,7 @@
                 category: document.getElementById('prod-category').value,
                 title,
                 price: parsedPrice,
+                offerPrice: parsedOffer,
                 desc: document.getElementById('prod-desc').value.trim(),
                 available: document.getElementById('prod-available').checked,
                 image: urlVal || currentImageData || 'photo.jpg'
@@ -703,6 +756,7 @@
             document.getElementById('prod-category').value = p.category;
             document.getElementById('prod-title').value = p.title;
             document.getElementById('prod-price').value = p.price;
+            document.getElementById('prod-offer-price').value = (typeof p.offerPrice === 'number' && p.offerPrice > 0) ? p.offerPrice : '';
             document.getElementById('prod-desc').value = p.desc || '';
             document.getElementById('prod-available').checked = p.available !== false;
             currentImageData = p.image || 'photo.jpg';
@@ -717,6 +771,7 @@
             document.getElementById('product-form').reset();
             document.getElementById('prod-id').value = '';
             document.getElementById('prod-price').value = '';
+            document.getElementById('prod-offer-price').value = '';
             document.getElementById('prod-available').checked = true;
             currentImageData = 'photo.jpg';
             document.getElementById('prod-img-preview').src = 'photo.jpg';
@@ -741,6 +796,45 @@
             return DEPTS.find(d => d.id === id)?.title || id;
         }
 
+        function renderPriceHtml(p) {
+            const price = Number(p.price || 0);
+            const hasOffer = typeof p.offerPrice === 'number' && p.offerPrice > 0 && p.offerPrice < price;
+            if (hasOffer) {
+                return `
+                    <div class="flex items-center gap-2 flex-wrap" dir="ltr">
+                        <span class="text-sm font-black text-emerald-700">${Number(p.offerPrice).toLocaleString('en-US')} ${db.currency}</span>
+                        <span class="text-xs font-bold text-slate-400 line-through">${price.toLocaleString('en-US')} ${db.currency}</span>
+                    </div>
+                `;
+            }
+            return `<p class="text-sm font-black text-athar-teal" dir="ltr">${price.toLocaleString('en-US')} ${db.currency}</p>`;
+        }
+
+        function renderScatteredPreview(items) {
+            const wrap = document.getElementById('scattered-preview');
+            if (!wrap) return;
+            const sample = items.slice(0, 6);
+            if (!sample.length) {
+                wrap.innerHTML = '<p class="col-span-full text-xs text-slate-400 font-bold text-center py-4">لا توجد منتجات للمعاينة.</p>';
+                return;
+            }
+            wrap.innerHTML = sample.map(p => {
+                const price = Number(p.price || 0);
+                const hasOffer = typeof p.offerPrice === 'number' && p.offerPrice > 0 && p.offerPrice < price;
+                return `
+                    <div class="scatter-card bg-slate-50 border border-slate-200 rounded-2xl p-2.5 transition">
+                        <div class="relative">
+                            <img src="${p.image || 'photo.jpg'}" alt="" class="w-full h-24 rounded-xl object-cover bg-slate-200">
+                            ${hasOffer ? '<span class="absolute top-1.5 right-1.5 bg-amber-400 text-athar-navy text-[10px] font-black px-2 py-0.5 rounded-full">عرض</span>' : ''}
+                        </div>
+                        <p class="text-xs font-black text-athar-navy truncate mt-2">${p.title}</p>
+                        <div class="mt-1">${renderPriceHtml(p)}</div>
+                        <button type="button" onclick="editProduct('${p.id}')" class="mt-2 w-full text-[11px] font-extrabold py-1 rounded-lg bg-white border border-slate-200 text-athar-navy hover:border-athar-teal cursor-pointer">تعديل</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
         function renderProducts() {
             const q = (document.getElementById('admin-search').value || '').trim().toLowerCase();
             const list = document.getElementById('products-list');
@@ -748,6 +842,8 @@
                 (activeTab === 'all' || p.category === activeTab) &&
                 (!q || p.title.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q))
             );
+
+            renderScatteredPreview(items);
 
             if (!items.length) {
                 list.innerHTML = '<p class="col-span-full text-center text-slate-500 font-bold py-10">لا توجد منتجات في هذا القسم.</p>';
@@ -769,7 +865,7 @@
                                 </div>
                                 <h3 class="font-black text-athar-navy text-sm truncate">${p.title}</h3>
                                 <p class="text-xs text-slate-500 line-clamp-2">${p.desc || ''}</p>
-                                <p class="text-sm font-black text-athar-teal" dir="ltr">${Number(p.price || 0).toLocaleString('en-US')} ${db.currency}</p>
+                                ${renderPriceHtml(p)}
                             </div>
                         </div>
                         <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
@@ -935,6 +1031,11 @@
                     db = {
                         ...DEFAULT_DB,
                         ...parsed,
+                        products: parsed.products.map(p => ({
+                            ...p,
+                            available: p.available !== false,
+                            offerPrice: (typeof p.offerPrice === 'number' && Number.isFinite(p.offerPrice) && p.offerPrice > 0) ? p.offerPrice : null
+                        })),
                         portfolio: Array.isArray(parsed.portfolio) ? parsed.portfolio : [],
                         clients: Array.isArray(parsed.clients) ? parsed.clients : []
                     };
